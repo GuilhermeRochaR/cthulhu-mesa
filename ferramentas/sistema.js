@@ -201,7 +201,8 @@ function dezenaUsada(r) {
   const i = r.dezenas.findIndex(t => ((t + r.unidade) || 100) === r.resultado);
   return i < 0 ? 0 : i;
 }
-/* os dados na ordem em que aparecem; {sep: "texto"} é um separador entre eles */
+/* os dados na ordem em que aparecem; {sep: "texto"} é um separador entre eles ({rotulo: true}: rótulo alinhado em coluna);
+   {quebra: true} começa outra linha */
 function pecasRolagem(r) {
   const p = [];
   if (r.dezenas.length && r.unidade != null) {
@@ -213,7 +214,10 @@ function pecasRolagem(r) {
   for (const g of r.grupos) {
     const rotulo = r.tipo === "CARAC" ? g.rot : g.rot === "perda" ? "perda"
       : g.rot || (r.grupos.length > 1 || p.length ? `${g.qtd || g.vals.length}D${g.lados}` : "");
-    if (rotulo || r.tipo === "MELHORIA") p.push({ sep: r.tipo === "MELHORIA" ? "+" : rotulo });
+    if (r.tipo === "CARAC") {                       /* uma característica por linha, com o rótulo em coluna */
+      if (p.length) p.push({ quebra: true });
+      p.push({ sep: rotulo, rotulo: true });
+    } else if (rotulo || r.tipo === "MELHORIA") p.push({ sep: r.tipo === "MELHORIA" ? "+" : rotulo });
     for (const n of g.vals) p.push({ v: { k: "d", n, lados: g.lados } });
     if (r.tipo === "CARAC") p.push({ sep: `${g.soma ? g.soma + " " : ""}×5 = ${g.total}` });
   }
