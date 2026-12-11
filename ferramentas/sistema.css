@@ -1,0 +1,87 @@
+/* Cores e detalhes próprios da mesa de Chamado de Cthulhu.
+   O motor (interface.html) usa as variáveis abaixo; os nomes vêm da mesa de Vampiro
+   (--sangue = cor de destaque, --ouro = segundo destaque). Aqui: mar escuro, papel envelhecido e um verde doentio. */
+:root {
+  --fundo: #090c0c;
+  --painel: #0e1211;
+  --painel2: #141a18;
+  --linha: #26302d;
+  --texto: #e2ddd0;
+  --suave: #97968a;
+  --fraco: #58605a;
+  --sangue: #2f6b5a;
+  --sangue-vivo: #4fa38a;
+  --ouro: #c8b27a;
+  --jogador: #18201d;
+  --ok: #6a994e;
+  --titulo: "IM Fell English SC", Georgia, serif;
+  --loucura: #9bbf3a;
+}
+
+/* dados: dezena e unidade do d100 */
+.d10.pct, .d10.uni { clip-path: none; border-radius: 50%; width: 42px; height: 42px; padding-bottom: 0; }
+.d10.uni { border-radius: 11px; }
+.d10.extra.pct { width: 32px; height: 32px; }
+.d10.pct.fora { opacity: .45; }
+.d10.suc { background: linear-gradient(160deg, #5fb79c, #1f5546); color: #fff; }
+.d10.dez { background: linear-gradient(160deg, #f1e2b0, #a88d49); color: #231a05; }
+.d10.um { background: linear-gradient(160deg, #3d1414, #110404); color: #ff6a5c; }
+.d10.falhou { background: linear-gradient(160deg, #4a4f4c, #232725); color: #c9c6bb; }
+/* outros dados: d4 triângulo, d6/d3 quadrado, d8 losango, d10 pipa, d12/d20 */
+.d10.lados4 { clip-path: polygon(50% 0%, 100% 100%, 0% 100%); padding: 12px 0 0; }
+.d10.lados6, .d10.lados3 { clip-path: none; border-radius: 7px; width: 38px; height: 38px; padding-bottom: 0; }
+.d10.lados8 { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); padding-bottom: 0; }
+.d10.lados12, .d10.lados20, .d10.ladosx { clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); padding-bottom: 0; }
+.d10.neutro { background: linear-gradient(160deg, #cfc6ae, #7d7461); color: #1b1710; }
+.d10.perda { background: linear-gradient(160deg, #6f8a2a, #263308); color: #f2ffd0; }
+.d10w:has(.perda) { filter: drop-shadow(0 0 5px #9bbf3a88) drop-shadow(0 3px 4px #000c); }
+.rol-res.sucesso { color: #7fd1b6; }
+.rol-res.brilho { color: var(--ouro); text-shadow: 0 0 12px #e9c46a88; }
+.rol-res.critica { color: #ff5a4a; }
+
+/* vitais */
+.cx.pv.cheia { background: #b0413e; border-color: #b0413e; box-shadow: 0 0 6px #b0413e55; }
+.cx.pm.cheia { background: #6f86c9; border-color: #6f86c9; box-shadow: 0 0 6px #6f86c955; }
+.barra { height: 9px; border: 1px solid var(--linha); border-radius: 5px; background: #0a0d0c; overflow: hidden; margin-top: 4px; }
+.barra span { display: block; height: 100%; }
+.barra.san span { background: linear-gradient(90deg, #6f8a2a, #b9c98a); }
+.barra.sorte span { background: linear-gradient(90deg, #8a7330, var(--ouro)); }
+.barra.pv span { background: #b0413e; } .barra.pm span { background: #6f86c9; }
+.trilha .num small { color: var(--fraco); font-size: 12px; }
+.limiar { margin-top: 4px; font-size: 13px; color: var(--fraco); }
+.vital { margin-bottom: 12px; }
+.estados { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.estado { padding: 2px 9px; border-radius: 11px; border: 1px solid #7a3b38; color: #f0b3ad; font-size: 13.5px; background: #b0413e1f; }
+.estado.grave { border-color: #e24b3f; color: #fff; background: #b0413e66; font-weight: 600; }
+.estado.loucura { border-color: #6f8a2a; color: #d8f08a; background: #6f8a2a26; }
+.derivados { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14.5px; color: var(--suave); }
+.derivados b { color: var(--texto); margin-left: 3px; }
+
+/* características e perícias */
+.caracs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.caracq { border: 1px solid var(--linha); border-radius: 7px; background: var(--painel2); padding: 5px 4px; text-align: center; }
+.caracq .n { display: block; font-family: var(--titulo); font-size: 12.5px; color: var(--suave); letter-spacing: .08em; }
+.caracq b { display: block; font-size: 19px; color: var(--texto); line-height: 1.15; }
+.caracq small { font-family: var(--mono); font-size: 11px; color: var(--fraco); }
+.dica-frac { margin-top: 6px; font-size: 12.5px; color: var(--fraco); font-family: var(--mono); }
+.pericias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.pericia .pv3 { white-space: nowrap; }
+.pericia .pv3 b { color: var(--texto); font-weight: 600; }
+.pericia .pv3 small { color: var(--fraco); font-family: var(--mono); font-size: 10.5px; margin-left: 4px; }
+.pericia.zero .pv3 b { color: var(--fraco); font-weight: 400; }
+.marca { color: var(--sangue-vivo); font-style: normal; font-weight: 700; margin-right: 4px; }
+.arma { margin: 0 0 8px; font-size: 15px; }
+.arma .suave, .suave { color: var(--suave); font-size: 13.5px; }
+
+/* resumo no celular */
+#hud .h-pv b { color: #e07a72; } #hud .h-san b { color: #c3d98a; } #hud .h-sorte b { color: var(--ouro); }
+#hud .h-pm b { color: #9db0e6; } #hud .h-loucura { border-color: #6f8a2a; } #hud .h-loucura b { color: var(--loucura); }
+
+@media (max-width: 420px) { .pericias { grid-template-columns: minmax(0, 1fr); } }
+#hud .h-ferido { border-color: #5c2020; } #hud .h-ferido b { color: #e07a72; }
+
+/* cartões de dados no chat (o motor usa estas variáveis; sem elas, as cores do Vampiro) */
+:root { --rol-topo: #15231f; --rol-fundo: #0a1110; --rol-borda: #26403a; --rol-texto: #dfe6dc; }
+
+/* a IM Fell tem algarismos antigos (o 0 vira uma bolinha): nos dados, os números usam a Garamond alinhada */
+.d10 { font-family: "EB Garamond", Georgia, serif; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }

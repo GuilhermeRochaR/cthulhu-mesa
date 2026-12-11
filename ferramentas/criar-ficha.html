@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criação de Investigador · Chamado de Cthulhu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* VOICE quiet dread, but a working tool first
+   IDEA an investigator's case file, typed in step by step; the live sheet is an aged index card
+   COLOUR green-black ground, bone ink, verdigris for what is chosen, brass for numbers
+   TYPE IM Fell English SC display + EB Garamond text
+   LAYOUT laptop: step rail | page | live card; phone: step chips, page, card below */
+:root{color-scheme:dark;--bg:#090c0c;--panel:#0e1211;--panel2:#141a18;--line:#26302d;--ink:#e2ddd0;--mut:#9fa79f;--verde:#2f6b5a;--verde2:#4fa38a;--ouro:#c8b27a;--alerta:#e0956a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(24px,3.2vw,32px)}
+h2{font-size:clamp(30px,4.2vw,44px);text-wrap:balance}
+h3{font-size:23px;margin:20px 0 8px;color:var(--ouro)}
+p{margin:6px 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(3vw,16px);border-bottom:1px solid var(--line);background:linear-gradient(#121918,var(--bg))}
+.top small{color:var(--mut)}
+.app{display:grid;grid-template-columns:210px minmax(0,1fr) 300px;gap:24px;max-width:1300px;margin:0 auto;padding:20px max(3vw,16px) 40px}
+.rail{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px;align-self:start}
+.rail button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;color:var(--mut);display:flex;gap:10px;align-items:center;min-height:38px}
+.rail button .n{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;flex:none}
+.rail button.on{background:var(--panel2);color:var(--ink)}
+.rail button.on .n{background:var(--verde);border-color:var(--verde2);color:#fff}
+.rail button.ok .n{border-color:var(--ouro);color:var(--ouro)}
+.rail button:focus-visible,.btn:focus-visible,.card:focus-visible,.chip:focus-visible,.seg button:focus-visible,.pm button:focus-visible,[data-tip]:focus-visible{outline:2px solid var(--verde2);outline-offset:2px}
+.page{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,34px);min-height:520px}
+.lead{color:var(--mut);max-width:66ch}
+.ref{color:var(--mut);font-size:15px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#070a09;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+input[type=number]{width:84px;padding:6px 8px;text-align:right}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--verde2);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{all:unset;cursor:pointer;padding:6px 13px;border:1px solid var(--line);border-radius:99px;font-size:16px}
+.chip.on{background:var(--verde);border-color:var(--verde2);color:#fff}
+.chip.x{opacity:.4;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.card b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:21px;display:block;line-height:1.1}
+.card span{color:var(--mut);font-size:15px;display:block}
+.card .big{color:var(--ouro);margin-top:4px}
+.card.on{border-color:var(--verde2);box-shadow:inset 0 0 0 1px var(--verde2);background:#13231e}
+.card.dim{opacity:.45;cursor:not-allowed}
+.detail{margin-top:16px;padding:16px;border-left:3px solid var(--verde2);background:#070a09;border-radius:0 10px 10px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;font-size:16px;text-align:center}
+.seg button.on{background:var(--verde);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;border-bottom:1px dotted #26302d}
+.row:last-child{border-bottom:0}
+.row .nm{font-size:17px}
+.tag{font-size:13px;padding:0 8px;border-radius:99px;border:1px solid var(--verde2);color:var(--verde2);margin-left:6px;white-space:nowrap}
+.tag.o{border-color:var(--ouro);color:var(--ouro)}
+.carac{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:12px}
+.cbox{background:var(--panel2);border-radius:12px;padding:12px 14px}
+.cbox .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cbox .ch b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:24px}
+.cbox .v{font-family:"IM Fell English SC",serif;font-size:38px;line-height:1;color:var(--ouro)}
+.cbox .mq{color:var(--mut);font-size:14px}
+.cbox .dd{color:var(--mut);font-size:15px;min-height:22px}
+.cbox select{margin-top:6px}
+.pm{display:flex;align-items:center;gap:6px}
+.pm button{all:unset;cursor:pointer;width:30px;height:30px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-weight:700}
+.pm button:hover{border-color:var(--verde2)}
+.budget{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin:10px 0 4px;padding:12px 14px;background:#070a09;border-radius:10px;position:sticky;top:0;z-index:2}
+.budget .big{font-family:"IM Fell English SC",serif;font-size:36px;line-height:1;color:var(--ouro)}
+.budget .big.bad{color:var(--alerta)}
+.trio{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}
+.trio div{background:#070a09;border-radius:10px;padding:10px 12px;text-align:center}
+.trio b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:32px;display:block;line-height:1;color:var(--ouro)}
+.trio span{color:var(--mut);font-size:14px}
+table.per{width:100%;border-collapse:collapse;font-size:16px}
+table.per th{font-weight:400;color:var(--mut);font-size:14px;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.per th:first-child{text-align:left}
+table.per td{padding:3px 6px;border-bottom:1px dotted #26302d;text-align:right;vertical-align:middle}
+table.per td:first-child{text-align:left}
+table.per tr.oc td:first-child{color:var(--ouro)}
+table.per td.t{font-family:"IM Fell English SC",serif;font-size:20px;color:var(--ouro);width:54px}
+table.per td.b{color:var(--mut);width:46px}
+table.per input.esp{width:150px;padding:3px 8px;font-size:15px;margin-left:6px;display:inline-block}
+table.per select{width:auto;padding:3px 6px;font-size:15px}
+.scroll{overflow-x:auto}
+details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;padding:10px 18px;border-radius:9px;border:1px solid var(--line);font-weight:700}
+.btn.p{background:var(--verde);border-color:var(--verde2);color:#fff}
+.btn.s{padding:6px 12px;font-size:15px}
+.btn:hover{filter:brightness(1.18)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.dice{display:inline-block;width:14px;height:14px;border:1.6px solid currentColor;border-radius:3px;margin-right:8px;vertical-align:-2px;position:relative}
+.dice::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor;left:3.5px;top:3.5px}
+.allrand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 18px;padding:14px;border:1px dashed var(--verde2);border-radius:12px}
+.msg{min-height:22px;color:var(--alerta);font-size:16px;margin-top:10px}
+.warn{color:var(--alerta)}
+.ok{color:var(--verde2)}
+.sheet{position:sticky;top:12px;align-self:start;background:#e9e1cc;color:#2a2418;border-radius:4px;padding:18px 18px 22px;box-shadow:0 18px 40px #000a;font-size:15px}
+.sheet h3{margin:0 0 2px;font-size:25px;color:#2a3d33}
+.sheet .sub{font-size:14px;color:#6b604c;margin-bottom:8px}
+.sheet .sec{font-family:"IM Fell English SC",serif;font-size:17px;color:#2a3d33;border-bottom:1px solid #b9ad92;margin:10px 0 4px}
+.sheet .r{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sheet .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 8px}
+.sheet .g4 span{display:flex;justify-content:space-between}
+.sheet .none{color:#8a7f69}
+pre{white-space:pre-wrap;background:#070a09;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;max-height:420px;overflow:auto}
+[data-tip]{cursor:help;text-decoration:underline dotted color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
+.card[data-tip]{text-decoration:none}
+#tip{position:fixed;z-index:50;max-width:300px;background:#050707;color:var(--ink);border:1px solid var(--verde2);border-radius:8px;padding:9px 12px;font-size:15px;line-height:1.4;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;box-shadow:0 10px 30px #000a}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-family:"IM Fell English SC",serif;font-weight:400;font-size:18px;color:var(--ouro);margin-bottom:2px}
+/* números: a IM Fell tem algarismos antigos (o 0 parece um o); os números grandes usam a Garamond alinhada */
+.cbox .v,.budget .big,.trio b,table.per td.t{font-family:"EB Garamond",Georgia,serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+.steps-m{display:none}
+@media(max-width:1100px){.app{grid-template-columns:190px minmax(0,1fr)}.sheet{grid-column:2;position:static}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);gap:16px}.rail{display:none}.steps-m{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.steps-m button{all:unset;flex:none;padding:7px 12px;border:1px solid var(--line);border-radius:99px;font-size:15px;color:var(--mut);cursor:pointer}.steps-m button.on{background:var(--verde);color:#fff;border-color:var(--verde2)}.sheet{grid-column:auto}.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Criação de investigador</h1>
+  <small>Chamado de Cthulhu, 7ª edição · livro, p. 30-49</small>
+</header>
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Etapas"></nav>
+  <main>
+    <div class="steps-m" id="stepsM"></div>
+    <section class="page" id="page" aria-live="polite"></section>
+  </main>
+  <aside class="sheet" id="sheet" aria-label="Ficha em construção"></aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+// ---------- dados (Chamado de Cthulhu 7ª ed.: p. 30-49, perícias p. 56, armas p. 401-405) ----------
+const CARACS=['FOR','CON','TAM','DES','APA','INT','POD','EDU'];
+const CNOME={FOR:'Força',CON:'Constituição',TAM:'Tamanho',DES:'Destreza',APA:'Aparência',INT:'Inteligência',POD:'Poder',EDU:'Educação'};
+const CDICA={FOR:'Músculos. Com TAM, dá o Dano Extra e o Corpo.',CON:'Saúde e fôlego. Com TAM, dá os Pontos de Vida.',TAM:'Altura e peso. Soma nos PV, no Dano Extra e no Corpo.',DES:'Agilidade. Ordem no combate; Esquivar começa com a metade.',APA:'Atração e presença social.',INT:'Raciocínio e intuição. Dá INT×2 pontos de interesses pessoais.',POD:'Força de vontade e magia. Sanidade inicial = POD; PM = POD/5.',EDU:'Estudo. Dá os pontos de perícia de muitas ocupações; Língua Nativa começa com ela.'};
+const DOIS_D6=['TAM','INT','EDU'];
+const INTER=['Charme','Lábia','Intimidação','Persuasão'];
+// [nome, base, especialização] na ordem da ficha-modelo
+const PER0=[['Antropologia',1],['Armas de Fogo',20,'Pistolas'],['Armas de Fogo',25,'Rifles/Espingardas'],['Arqueologia',1],['Arremessar',20],['Arte/Ofício',5,''],['Avaliação',5],['Cavalgar',5],['Charme',15],['Chaveiro',1],['Ciência',1,''],['Consertos Elétricos',10],['Consertos Mecânicos',10],['Contabilidade',5],['Direito',5],['Dirigir Automóveis',20],['Disfarce',5],['Encontrar',25],['Escalar',20],['Escutar',20],['Esquivar','DES'],['Furtividade',20],['História',5],['Intimidação',15],['Lábia',5],['Língua Nativa','EDU'],['Outra Língua',1,''],['Lutar',25,'Briga'],['Medicina',1],['Mundo Natural',10],['Mythos de Cthulhu',0],['Natação',20],['Navegação',10],['Nível de Crédito',0],['Ocultismo',5],['Operar Maquinário Pesado',1],['Persuasão',10],['Pilotar',1,''],['Prestidigitação',10],['Primeiros Socorros',30],['Psicanálise',1],['Psicologia',10],['Rastrear',10],['Saltar',20],['Sobrevivência',10,''],['Usar Bibliotecas',20]];
+const BASE={};for(const [n,b] of PER0)if(!(n in BASE))BASE[n]=b;
+Object.assign(BASE,{'Hipnose':1,'Leitura Labial':1,'Treinar Animais':5,'Mergulho':1,'Demolições':1,'Artilharia':1,'Conhecimento':1,'Eletrônica':1,'Usar Computadores':5});
+const LUTAR={Briga:25,Espadas:20,Machados:15,'Lanças':20,Chicotes:5,Manguais:10,Garrote:15,Motosserras:10};
+const ARMAS_F={Pistolas:20,'Rifles/Espingardas':25,Submetralhadoras:15,Metralhadoras:10,Arcos:15,'Armas Pesadas':10,'Lança-Chamas':10};
+const ESPEC=['Arte/Ofício','Ciência','Outra Língua','Pilotar','Sobrevivência','Conhecimento'];
+const EXTRAS=[['Arte/Ofício','Literatura'],['Arte/Ofício','Fotografia'],['Arte/Ofício','Atuação'],['Arte/Ofício','Belas Artes'],['Arte/Ofício','Falsificação'],['Ciência','Biologia'],['Ciência','Química'],['Ciência','Farmácia'],['Ciência','Física'],['Ciência','Astronomia'],['Ciência','Ciência Forense'],['Ciência','Criptografia'],['Ciência','Geologia'],['Ciência','Matemática'],['Outra Língua','Latim'],['Outra Língua','Francês'],['Outra Língua','Alemão'],['Pilotar','Aeronave'],['Pilotar','Barco'],['Lutar','Espadas'],['Lutar','Machados'],['Lutar','Lanças'],['Lutar','Chicotes'],['Lutar','Garrote'],['Lutar','Manguais'],['Armas de Fogo','Submetralhadoras'],['Armas de Fogo','Arcos'],['Armas de Fogo','Metralhadoras'],['Armas de Fogo','Armas Pesadas'],['Hipnose',''],['Leitura Labial',''],['Treinar Animais',''],['Mergulho',''],['Demolições',''],['Artilharia',''],['Conhecimento',''],['Eletrônica',''],['Usar Computadores','']];
+const PDICA={'Antropologia':'Entender um povo e seus costumes.','Armas de Fogo':'Atirar. Cada tipo de arma é uma especialização. Não se força.','Arqueologia':'Datar e identificar artefatos e escritas antigas.','Arremessar':'Atirar objetos com precisão.','Arte/Ofício':'Uma arte ou ofício: escreva qual (Fotografia, Literatura, Atuação...).','Avaliação':'Estimar o valor e a idade de um objeto.','Cavalgar':'Montar cavalos.','Charme':'Conquistar pela simpatia ou sedução.','Chaveiro':'Abrir fechaduras.','Ciência':'Uma ciência: escreva qual (Biologia, Química, Astronomia...).','Consertos Elétricos':'Consertar aparelhos elétricos.','Consertos Mecânicos':'Consertar máquinas e trancas simples.','Contabilidade':'Ler livros-caixa e achar dinheiro escondido.','Direito':'Leis e processos.','Dirigir Automóveis':'Dirigir sob pressão.','Disfarce':'Parecer outra pessoa.','Encontrar':'Achar pistas escondidas. Muito usada.','Escalar':'Subir paredes e penhascos.','Escutar':'Ouvir e entender sons. Muito usada.','Esquivar':'Escapar de golpes. Começa com a metade da DES.','Furtividade':'Mover-se sem ser notado.','História':'Fatos e o passado de lugares e pessoas.','Intimidação':'Assustar e coagir.','Lábia':'Enganar com conversa rápida.','Língua Nativa':'A língua materna. Começa com a EDU.','Outra Língua':'Outra língua: escreva qual (Latim, Francês...).','Lutar':'Corpo a corpo. Briga cobre socos, facas e porretes.','Medicina':'Tratar ferimentos e doenças (+1D3 PV).','Mundo Natural':'Plantas, animais, o tempo.','Mythos de Cthulhu':'O conhecimento proibido. Não se compra na criação.','Natação':'Nadar.','Navegação':'Achar o caminho.','Nível de Crédito':'Riqueza e posição. Compra-se com os pontos da ocupação, dentro da faixa dela.','Ocultismo':'Lendas e magia popular (não o Mythos).','Operar Maquinário Pesado':'Guindastes, tratores.','Persuasão':'Convencer com argumentos e tempo.','Pilotar':'Aviões ou barcos: escreva qual.','Prestidigitação':'Truques de mão, bater carteiras.','Primeiros Socorros':'+1 PV e estabilizar quem está morrendo.','Psicanálise':'Tratar a mente: recupera Sanidade.','Psicologia':'Ler as pessoas e perceber mentiras.','Rastrear':'Seguir rastros.','Saltar':'Pular e cair sem se machucar.','Sobrevivência':'Viver num ambiente hostil: escreva qual (deserto, mar, gelo...).','Usar Bibliotecas':'Pesquisar em bibliotecas e arquivos. A perícia que mais acha pistas.','Eletrônica':'Era Moderna: circuitos eletrônicos.','Usar Computadores':'Era Moderna: programar e invadir sistemas.'};
+// ocupações (p. 40-41). sk: nome fixo, 'X (*)' = especialização à escolha, {um:[...]}, {inter:n}, {qq:n}, {de:[...],n}
+const ARMA_OU={um:['Armas de Fogo (Pistolas)','Armas de Fogo (Rifles/Espingardas)']};
+const OCUP=[
+ {id:'advogado',n:'Advogado',nc:[30,80],f:[4],sk:['Contabilidade','Direito',{inter:2},'Psicologia','Usar Bibliotecas',{qq:2}]},
+ {id:'andarilho',n:'Andarilho',nc:[0,5],f:[2,['APA','DES','FOR']],sk:['Escalar','Escutar','Furtividade',{inter:1},'Navegação','Saltar',{qq:2}]},
+ {id:'antiquario',n:'Antiquário',tag:'Lovecraftiana',nc:[30,70],f:[4],sk:['Arte/Ofício (*)','Avaliação','Encontrar','História',{inter:1},'Outra Língua (*)','Usar Bibliotecas',{qq:1}]},
+ {id:'artista',n:'Artista',nc:[9,50],f:[2,['POD','DES']],sk:['Arte/Ofício (*)','Encontrar',{um:['História','Mundo Natural']},{inter:1},'Outra Língua (*)','Psicologia',{qq:2}]},
+ {id:'atleta',n:'Atleta',nc:[9,70],f:[2,['DES','FOR']],sk:['Arremessar','Cavalgar','Escalar',{inter:1},'Lutar (Briga)','Natação','Saltar',{qq:1}]},
+ {id:'autor',n:'Autor',tag:'Lovecraftiana',nc:[9,30],f:[4],sk:['Arte/Ofício (Literatura)','História','Língua Nativa',{um:['Mundo Natural','Ocultismo']},'Outra Língua (*)','Psicologia','Usar Bibliotecas',{qq:1}]},
+ {id:'bibliotecario',n:'Bibliotecário',tag:'Lovecraftiana',nc:[9,35],f:[4],sk:['Contabilidade','Língua Nativa','Outra Língua (*)','Usar Bibliotecas',{qq:4}]},
+ {id:'clero',n:'Clero, Membro do',nc:[9,60],f:[4],sk:['Contabilidade','Escutar','História',{inter:1},'Outra Língua (*)','Psicologia','Usar Bibliotecas',{qq:1}]},
+ {id:'criminoso',n:'Criminoso',nc:[5,65],f:[2,['DES','FOR']],sk:['Encontrar','Furtividade',{inter:1},'Psicologia',{de:['Armas de Fogo (Pistolas)','Avaliação','Chaveiro','Consertos Mecânicos','Disfarce','Lutar (Briga)','Prestidigitação'],n:4}]},
+ {id:'detetive',n:'Detetive Particular',nc:[9,30],f:[2,['DES','FOR']],sk:['Arte/Ofício (Fotografia)','Direito','Disfarce','Encontrar',{inter:1},'Psicologia','Usar Bibliotecas',{qq:1}]},
+ {id:'diletante',n:'Diletante',tag:'Lovecraftiana',nc:[50,99],f:[2,['APA']],sk:[ARMA_OU,'Arte/Ofício (*)','Cavalgar',{inter:1},'Outra Língua (*)',{qq:3}]},
+ {id:'engenheiro',n:'Engenheiro',nc:[30,60],f:[4],sk:['Arte/Ofício (Desenho Técnico)','Consertos Elétricos','Ciência (Engenharia)','Ciência (Física)','Consertos Mecânicos','Operar Maquinário Pesado','Usar Bibliotecas',{qq:1}]},
+ {id:'fanatico',n:'Fanático',nc:[0,30],f:[2,['APA','POD']],sk:['Furtividade','História',{inter:2},'Psicologia',{qq:3}]},
+ {id:'fazendeiro',n:'Fazendeiro',nc:[9,30],f:[2,['DES','FOR']],sk:['Arte/Ofício (Trabalhos de Fazenda)','Consertos Mecânicos','Dirigir Automóveis',{inter:1},'Mundo Natural','Operar Maquinário Pesado','Rastrear',{qq:1}]},
+ {id:'hacker',n:'Hacker',tag:'Moderna',nc:[10,70],f:[4],sk:['Consertos Elétricos','Eletrônica','Encontrar',{inter:1},'Usar Computadores','Usar Bibliotecas',{qq:2}]},
+ {id:'investigador',n:'Investigador de Polícia',tag:'Lovecraftiana',nc:[20,50],f:[2,['DES','FOR']],sk:[{um:['Arte/Ofício (Atuação)','Disfarce']},ARMA_OU,'Direito','Escutar',{inter:1},'Psicologia','Encontrar',{qq:1}]},
+ {id:'jornalista',n:'Jornalista',tag:'Lovecraftiana',nc:[9,30],f:[4],nota:'Na p. 41, o livro brasileiro repete por engano as perícias do Investigador de Polícia. Estas são as da edição original.',sk:['Arte/Ofício (Fotografia)','História','Usar Bibliotecas','Língua Nativa',{inter:1},'Psicologia',{qq:2}]},
+ {id:'medico',n:'Médico',tag:'Lovecraftiana',nc:[30,80],f:[4],sk:['Ciência (Biologia)','Ciência (Farmácia)','Medicina','Outra Língua (Latim)','Primeiros Socorros','Psicologia',{qq:2}]},
+ {id:'tribo',n:'Membro de Tribo',nc:[0,15],f:[2,['DES','FOR']],sk:[{um:['Arremessar','Lutar (Briga)']},'Encontrar','Escalar','Escutar','Mundo Natural','Natação','Ocultismo','Sobrevivência (*)']},
+ {id:'missionario',n:'Missionário',nc:[0,30],f:[4],sk:['Arte/Ofício (*)','Consertos Mecânicos',{inter:1},'Medicina','Mundo Natural','Primeiros Socorros',{qq:2}]},
+ {id:'musico',n:'Músico',nc:[9,30],f:[2,['DES','POD']],sk:['Arte/Ofício (Instrumento)','Escutar',{inter:1},'Psicologia',{qq:4}]},
+ {id:'policial',n:'Oficial de Polícia',nc:[9,30],f:[2,['DES','FOR']],sk:['Armas de Fogo (Pistolas)','Direito','Encontrar',{inter:1},'Lutar (Briga)','Primeiros Socorros','Psicologia',{um:['Dirigir Automóveis','Cavalgar']}]},
+ {id:'militar',n:'Oficial Militar',nc:[20,70],f:[2,['DES','FOR']],sk:[ARMA_OU,'Contabilidade','Navegação',{inter:2},'Psicologia','Sobrevivência (*)',{qq:1}]},
+ {id:'parapsicologo',n:'Parapsicólogo',nc:[9,30],f:[4],sk:['Antropologia','Arte/Ofício (Fotografia)','História','Usar Bibliotecas','Ocultismo','Outra Língua (*)','Psicologia',{qq:1}]},
+ {id:'piloto',n:'Piloto',nc:[20,70],f:[2,['DES']],nota:'Na p. 41, o livro brasileiro repete por engano as perícias do Parapsicólogo. Estas são as da edição original.',sk:['Consertos Elétricos','Consertos Mecânicos','Navegação','Operar Maquinário Pesado','Pilotar (Aeronave)','Ciência (Astronomia)',{qq:2}]},
+ {id:'professor',n:'Professor',tag:'Lovecraftiana',nc:[20,70],f:[4],sk:['Língua Nativa','Outra Língua (*)','Psicologia','Usar Bibliotecas',{qq:4}]},
+ {id:'entretenimento',n:'Profissional de Entretenimento',nc:[9,70],f:[2,['APA']],sk:['Arte/Ofício (Atuação)','Disfarce','Escutar',{inter:2},'Psicologia',{qq:2}]},
+ {id:'soldado',n:'Soldado',nc:[9,30],f:[2,['DES','FOR']],sk:[ARMA_OU,{um:['Escalar','Natação']},'Esquivar','Furtividade','Lutar (Briga)','Sobrevivência (*)',{de:['Consertos Mecânicos','Outra Língua (*)','Primeiros Socorros'],n:2}]},
+ {id:'outra',n:'Outra ocupação',nc:[0,99],f:[4],sk:[{qq:8}]},
+];
+const FORMULAS=[[4],[2,['DES']],[2,['FOR']],[2,['APA']],[2,['POD']],[2,['DES','FOR']]];
+// Tabela II (p. 47): [dinheiro, patrimônio, gastos] por faixa
+function financas(nc,era){
+ const m=era==='moderna',f=(v,d)=>'$'+v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+ if(nc<=0)return m?['$10','nenhum','$10']:['$0,50','nenhum','$0,50'];
+ if(nc<=9)return m?[f(nc*20,0),f(nc*200,0),'$40']:[f(nc,0),f(nc*10,0),'$2'];
+ if(nc<=49)return m?[f(nc*40,0),f(nc*1000,0),'$200']:[f(nc*2,0),f(nc*50,0),'$10'];
+ if(nc<=89)return m?[f(nc*100,0),f(nc*10000,0),'$1.000']:[f(nc*5,0),f(nc*500,0),'$50'];
+ if(nc<=98)return m?[f(nc*400,0),f(nc*40000,0),'$5.000']:[f(nc*20,0),f(nc*2000,0),'$250'];
+ return m?['$1.000.000','$100.000.000+','$100.000']:['$50.000','$5.000.000+','$5.000'];
+}
+const NIVEL_NC=nc=>nc<=0?'Pobretão':nc<=9?'Pobre':nc<=49?'Médio':nc<=89?'Abastado':nc<=98?'Rico':'Ricaço';
+// armas comuns (Tabela XVII, p. 401-403): nome, perícia, dano, alcance, ataques, munição, defeito, eras
+const ARMAS=[
+ ['Faca pequena (canivete)','Lutar (Briga)','1D4+DX','toque','1','—','—','1920 moderna'],
+ ['Faca média (de cozinha)','Lutar (Briga)','1D4+2+DX','toque','1','—','—','1920 moderna'],
+ ['Faca grande (facão)','Lutar (Briga)','1D8+DX','toque','1','—','—','1920 moderna'],
+ ['Porrete pequeno','Lutar (Briga)','1D6+DX','toque','1','—','—','1920 moderna'],
+ ['Porrete grande (bastão)','Lutar (Briga)','1D8+DX','toque','1','—','—','1920 moderna'],
+ ['Soqueira','Lutar (Briga)','1D3+1+DX','toque','1','—','—','1920 moderna'],
+ ['Bengala-espada','Lutar (Espadas)','1D6+DX','toque','1','—','—','1920 moderna'],
+ ['.25 Derringer','Armas de Fogo (Pistolas)','1D6','3 m','1','1','100','1920'],
+ ['Revólver .32','Armas de Fogo (Pistolas)','1D8','15 m','1 (3)','6','100','1920 moderna'],
+ ['Revólver .38','Armas de Fogo (Pistolas)','1D10','15 m','1 (3)','6','100','1920 moderna'],
+ ['Automática .38','Armas de Fogo (Pistolas)','1D10','15 m','1 (3)','8','99','1920 moderna'],
+ ['Luger P08','Armas de Fogo (Pistolas)','1D10','15 m','1 (3)','8','99','1920 moderna'],
+ ['Revólver .45','Armas de Fogo (Pistolas)','1D10+2','15 m','1 (3)','6','100','1920 moderna'],
+ ['Automática .45','Armas de Fogo (Pistolas)','1D10+2','15 m','1 (3)','7','100','1920 moderna'],
+ ['Glock 17 9mm','Armas de Fogo (Pistolas)','1D10','15 m','1 (3)','17','98','moderna'],
+ ['Revólver .357 Magnum','Armas de Fogo (Pistolas)','1D8+1D4','15 m','1 (3)','6','100','moderna'],
+ ['Rifle de ferrolho .30-06','Armas de Fogo (Rifles/Espingardas)','2D6+4','110 m','1','5','100','1920 moderna'],
+ ['Carabina de alavanca .30','Armas de Fogo (Rifles/Espingardas)','2D6','50 m','1','6','98','1920 moderna'],
+ ['Espingarda cal. 12 (2 canos)','Armas de Fogo (Rifles/Espingardas)','4D6/2D6/1D6','10/20/50 m','1 ou 2','2','100','1920 moderna'],
+ ['Espingarda cal. 12 (cano serrado)','Armas de Fogo (Rifles/Espingardas)','4D6/1D6','5/10 m','1 ou 2','2','100','1920'],
+ ['Escopeta cal. 12 (pump)','Armas de Fogo (Rifles/Espingardas)','4D6/2D6/1D6','10/20/50 m','1','5','100','moderna'],
+ ['Submetralhadora Thompson','Armas de Fogo (Submetralhadoras)','1D10+2','20 m','1 ou rajada','20/30/50','96','1920 moderna'],
+];
+// idade (p. 32)
+function faixa(i){
+ if(i<20)return {t:'15 a 19 anos',edu:0,red:5,de:['FOR','TAM'],apa:0,menosEdu:5,sorte2:true,mov:0};
+ if(i<40)return {t:'20 a 39 anos',edu:1,red:0,de:[],apa:0,menosEdu:0,sorte2:false,mov:0};
+ if(i<50)return {t:'40 a 49 anos',edu:2,red:5,de:['FOR','CON','DES'],apa:5,menosEdu:0,sorte2:false,mov:1};
+ if(i<60)return {t:'50 a 59 anos',edu:3,red:10,de:['FOR','CON','DES'],apa:10,menosEdu:0,sorte2:false,mov:2};
+ if(i<70)return {t:'60 a 69 anos',edu:4,red:20,de:['FOR','CON','DES'],apa:15,menosEdu:0,sorte2:false,mov:3};
+ if(i<80)return {t:'70 a 79 anos',edu:4,red:40,de:['FOR','CON','DES'],apa:20,menosEdu:0,sorte2:false,mov:4};
+ return {t:'80 a 90 anos',edu:4,red:80,de:['FOR','CON','DES'],apa:25,menosEdu:0,sorte2:false,mov:5};
+}
+// antecedentes (p. 42-45)
+const ADJ=['Grosseiro','Bonito','Desagradável','Simpático','Glamoroso','Cara de bebê','Esperto','Desleixado','Chato','Sujo','Estonteante','Reservado','Juvenil','Cansado','Roliço','Robusto','Peludo','Magro','Elegante','Desonesto','Atarracado','Pálido','Carrancudo','Ordinário','Rosado','Bronzeado','Enrugado','Tímido','Perspicaz','Forte','Delicado','Musculoso','Desajeitado','Frágil'];
+const TAB={
+ ideo:['Existe um poder superior que venera e para o qual ora','A humanidade pode viver bem sem religiões','A ciência tem todas as respostas','Acredita no destino','Membro de uma sociedade secreta','Há um mal da sociedade que deve ser eliminado','O oculto (astrologia, espiritualismo, tarô)','Política','“Dinheiro é poder, e vou conseguir tanto quanto puder”','Militante/ativista'],
+ quem:['Pai ou mãe','Avô ou avó','Irmão ou irmã','Filho ou filha','Companheiro(a)','Quem lhe ensinou sua melhor perícia','Amigo de infância','Uma pessoa famosa, seu ídolo','Um colega investigador','Um PNJ (o Guardião escolhe)'],
+ porque:['você está em dívida com essa pessoa','ela lhe ensinou algo','ela dá sentido à sua vida','você a prejudicou e busca reconciliação','viveram algo juntos','você quer se provar para ela','você a idolatra','um arrependimento','você quer provar que é melhor que ela','ela o traiu e você quer vingança'],
+ locais:['O lugar onde estudou','A cidade natal','Onde conheceu seu primeiro amor','Um lugar de contemplação silenciosa','Um lugar para socializar','Um lugar ligado à sua crença','O túmulo de uma pessoa querida','A casa da família','O lugar onde foi mais feliz','O local de trabalho'],
+ pertences:['Um item ligado à sua melhor perícia','Um item essencial à ocupação','Uma lembrança de infância','Uma lembrança de alguém que partiu','Algo dado pela pessoa significativa','Sua coleção','Algo que achou e não sabe o que é','Um item esportivo','Uma arma','Um animal de estimação'],
+ tracos:['Generoso','Bom com animais','Sonhador','Hedonista','Apostador, amante do perigo','Bom cozinheiro','Galanteador','Leal','Boa reputação','Ambicioso'],
+};
+const ANT=[['desc','Descrição pessoal'],['ideo','Ideologia/Crenças'],['pessoas','Pessoas significativas'],['locais','Locais importantes'],['pertences','Pertences queridos'],['tracos','Características']];
+const STEPS=['Início','Características','Idade','Atributos','Ocupação','Perícias','Antecedentes','Equipamento','Revisão'];
+
+// ---------- estado ----------
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const rnd=()=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]/4294967296};
+const d=n=>1+Math.floor(rnd()*n);
+const dados=(q,n)=>Array.from({length:q},()=>d(n));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+function perIni(){return PER0.map(([n,,e])=>({id:e!==undefined&&e?`${n} (${e})`:n,n,e:e||''}))}
+function novo(){return {passo:0,nome:'',jogador:'',cronica:'',era:'1920',sexo:'',residencia:'',nascimento:'',conceito:'',
+ metodo:'rolar',rol:{},pool:[],atrib:{},pts:Object.fromEntries(CARACS.map(c=>[c,c==='EDU'||c==='INT'||c==='TAM'?65:55])),sorte:[],sorte2:[],apice:false,
+ idade:30,red:{FOR:0,CON:0,DES:0,TAM:0},eduR:[],
+ ocup:'',alt:'',esc:{},outra:{nome:'',f:0,nc:[9,30]},
+ per:perIni(),po:{},pp:{},rap:{},rap20:[],lim75:false,
+ ant:{desc:'',ideo:'',pessoas:'',locais:'',pertences:'',tracos:'',ferimentos:''},adj:[],chave:'pessoas',
+ armas:[],equip:''}}
+let S;
+try{S=JSON.parse(localStorage.getItem('ccFichaCthulhu'))}catch(e){}
+if(!S||!S.per||!S.ant)S=novo();
+const salvar=()=>{try{localStorage.setItem('ccFichaCthulhu',JSON.stringify(S))}catch(e){}};
+
+// ---------- características ----------
+const rolarC=c=>DOIS_D6.includes(c)?dados(2,6):dados(3,6);
+const valRol=(c,r)=>r&&r.length?(sum(r)+(DOIS_D6.includes(c)?6:0))*5:0;
+function baseC(c){
+ if(S.metodo==='rolar')return valRol(c,S.rol[c]);
+ if(S.metodo==='pontos')return S.pts[c];
+ const pool=S.metodo==='rapido'?POOL_RAPIDO:S.pool,i=S.atrib[c];return i===undefined||i===''||pool[i]===undefined?0:pool[i];
+}
+const POOL_RAPIDO=[40,50,50,50,60,60,70,80];
+function poolEscolher(){const p=[];for(let k=0;k<5;k++)p.push(sum(dados(3,6))*5);for(let k=0;k<3;k++)p.push((sum(dados(2,6))+6)*5);return p.sort((a,b)=>b-a)}
+const fx=()=>faixa(S.idade);
+function eduFinal(){
+ let e=Math.max(0,baseC('EDU')-fx().menosEdu);
+ for(const x of S.eduR.slice(0,fx().edu))if(x.r>e)e=Math.min(99,e+x.d);
+ return e;
+}
+function val(c){
+ if(c==='EDU')return eduFinal();
+ let v=baseC(c);
+ if(fx().de.includes(c))v-=S.red[c]||0;
+ if(c==='APA')v-=fx().apa;
+ return Math.max(0,v);
+}
+const caracsProntas=()=>CARACS.every(c=>baseC(c)>0);
+const sorte=()=>{const a=valRol('POD',S.sorte),b=fx().sorte2?valRol('POD',S.sorte2):0;return Math.max(a,b)};
+// ---------- atributos ----------
+const pv=()=>Math.floor((val('CON')+val('TAM'))/10);
+const pm=()=>Math.floor(val('POD')/5);
+function mov(){const f=val('FOR'),dd=val('DES'),t=val('TAM');let m=(dd<t&&f<t)?7:(dd>t&&f>t)?9:8;return Math.max(1,m-fx().mov)}
+function dxCorpo(){const s=val('FOR')+val('TAM');
+ if(s<65)return['-2',-2];if(s<85)return['-1',-1];if(s<125)return['0',0];if(s<165)return['+1D4',1];if(s<205)return['+1D6',2];if(s<285)return['+2D6',3];if(s<365)return['+3D6',4];if(s<445)return['+4D6',5];return['+5D6',6]}
+// ---------- perícias ----------
+const rot=p=>p.e?`${p.n} (${p.e})`:p.n;
+const per=id=>S.per.find(p=>p.id===id);
+function baseP(p){
+ if(p.n==='Esquivar')return Math.floor(val('DES')/2);
+ if(p.n==='Língua Nativa')return val('EDU');
+ if(p.n==='Lutar')return LUTAR[p.e]??25;
+ if(p.n==='Armas de Fogo')return ARMAS_F[p.e]??20;
+ return BASE[p.n]??1;
+}
+const baseTxt=p=>p.n==='Esquivar'?'metade da DES':p.n==='Língua Nativa'?'EDU':String(baseP(p)).padStart(2,'0');
+function achar(label,criar=true){
+ const m=label.match(/^(.+?) \((.+)\)$/),n=m?m[1]:label,e=m?m[2]:'';
+ if(e==='*')return (S.per.find(p=>p.n===n&&!p.extra)||S.per.find(p=>p.n===n))?.id;
+ let p=S.per.find(p=>rot(p)===label)||S.per.find(p=>p.n===n&&p.e===e);
+ if(!p&&criar){p={id:label+'#'+Date.now().toString(36)+Math.floor(rnd()*1e4),n,e,extra:true};
+  const ult=S.per.map(x=>x.n).lastIndexOf(n);
+  if(ult>=0)S.per.splice(ult+1,0,p);else{const k=S.per.findIndex(x=>x.n.localeCompare(n,'pt')>0);S.per.splice(k<0?S.per.length:k,0,p)}}
+ return p?.id;
+}
+const ocup=()=>OCUP.find(o=>o.id===S.ocup);
+const NC_ID='Nível de Crédito';
+function ncFaixa(){const o=ocup();if(!o)return[0,99];return o.id==='outra'?S.outra.nc.map(Number):o.nc}
+function formula(){const o=ocup();if(!o)return null;return o.id==='outra'?FORMULAS[S.outra.f]||FORMULAS[0]:o.f}
+function altEscolhida(){const f=formula();if(!f||!f[1])return'';if(f[1].includes(S.alt))return S.alt;return f[1].reduce((a,b)=>val(b)>val(a)?b:a)}
+function ptsOcup(){const f=formula();if(!f)return 0;return val('EDU')*f[0]+(f[1]?val(altEscolhida())*2:0)}
+const ptsPessoal=()=>S.metodo==='rapido'?sobraRapido():val('INT')*2;
+function slots(){const o=ocup();return o?o.sk:[]}
+function escolha(i){return S.esc[i]}
+// ids das perícias ocupacionais (sem o Nível de Crédito)
+function ocupIds(){
+ const ids=[];
+ slots().forEach((s,i)=>{
+  if(typeof s==='string'){const id=achar(s,false);if(id)ids.push(id)}
+  else if(s.um){const v=escolha(i)??s.um[0];const id=achar(v,false);if(id)ids.push(id)}
+  else{for(const v of (escolha(i)||[]))if(v){const id=s.qq?v:achar(v,false);if(id)ids.push(id)}}
+ });
+ return [...new Set(ids)].filter(id=>id!==NC_ID&&per(id));
+}
+function garantirOcup(){ // cria as perícias que a ocupação cita (Ciência (Física) etc.)
+ const auto=l=>{const antes=S.per.length,id=achar(l);if(S.per.length>antes){const p=per(id);if(p)p.auto=true}};
+ slots().forEach((s,i)=>{
+  if(typeof s==='string')auto(s);
+  else if(s.um)auto(escolha(i)??s.um[0]);
+  else if(s.de)for(const v of (escolha(i)||[]))auto(v);
+ });
+}
+const rapido=()=>S.metodo==='rapido';
+const RAP_VALORES=[70,60,60,50,50,50,40,40,40];
+const ncPorValor=()=>ncFaixa()[1]>=40;   // no tiro rápido, o NC pega um dos valores; senão, um valor da faixa
+function sobraRapido(){ // NC abaixo de 40: o que sobra do valor dele vai para outras perícias (p. 48)
+ if(!ocup()||ncPorValor())return 0;const oc=ocupIds(),us=oc.map(id=>+S.rap[id]||0).filter(Boolean);
+ if(us.length<Math.min(8,oc.length))return 0;
+ return Math.max(0,sum(RAP_VALORES)-sum(us)-(+S.rap[NC_ID]||0));
+}
+function totalP(id){
+ const p=per(id);if(!p)return 0;
+ if(p.n==='Mythos de Cthulhu')return 0;
+ if(rapido()){
+  const r=S.rap[id];let v=r?+r:baseP(p);
+  if(S.rap20.includes(id))v+=20;
+  return Math.min(99,v+(+S.pp[id]||0));
+ }
+ return baseP(p)+(+S.po[id]||0)+(+S.pp[id]||0);
+}
+const gastoOcup=()=>[...ocupIds(),NC_ID].reduce((t,id)=>t+(+S.po[id]||0),0);
+const gastoPessoal=()=>S.per.reduce((t,p)=>t+(+S.pp[p.id]||0),0);
+const nc=()=>totalP(NC_ID);
+function limpaOcup(){ // pontos ocupacionais em perícias que deixaram de ser da ocupação viram nada
+ const ok=new Set([...ocupIds(),NC_ID]);for(const k of Object.keys(S.po))if(!ok.has(k))delete S.po[k];
+ for(const k of Object.keys(S.rap))if(!ok.has(k)&&k!==NC_ID)delete S.rap[k];
+ // perícias especializadas que uma ocupação anterior criou e ficaram sem uso saem da lista
+ const usadas=new Set(Object.values(S.esc).flat().filter(Boolean));
+ S.per=S.per.filter(p=>!p.auto||ok.has(p.id)||usadas.has(p.id)||+S.po[p.id]||+S.pp[p.id]||S.rap20.includes(p.id));
+}
+function modernaSync(){
+ for(const n of ['Eletrônica','Usar Computadores']){
+  const p=S.per.find(x=>x.n===n);
+  if(S.era==='moderna'&&!p)achar(n);
+  if(S.era!=='moderna'&&p&&!(+S.po[p.id])&&!(+S.pp[p.id])&&!ocupIds().includes(p.id))S.per=S.per.filter(x=>x!==p);
+ }
+}
+const teto=()=>S.lim75?75:99;
+
+// ---------- pendências ----------
+function pend(i){
+ if(i===0)return !S.nome.trim()?'Dê um nome ao investigador.':'';
+ if(i===1){
+  if(!caracsProntas())return S.metodo==='pontos'?'':'Falta definir todas as características.';
+  if(S.metodo==='pontos'){const t=sum(CARACS.map(c=>S.pts[c]));if(t!==460)return `Os pontos somam ${t}; precisam dar 460.`}
+  if(!S.sorte.length)return 'Role a Sorte.';
+  return '';
+ }
+ if(i===2){const f=fx();
+  if(f.red&&sum(f.de.map(c=>S.red[c]||0))!==f.red)return `Tire ${f.red} pontos entre ${f.de.join(', ')}.`;
+  if(S.eduR.length<f.edu)return `Faça ${f.edu} verificação(ões) de melhoria de EDU.`;
+  if(f.sorte2&&!S.sorte2.length)return 'Role a Sorte de novo (fica a maior).';
+  return '';
+ }
+ if(i===4){const o=ocup();if(!o)return 'Escolha uma ocupação.';
+  if(o.tag==='Moderna'&&S.era!=='moderna')return `${o.n} só existe na Era Moderna.`;
+  let falta=0;slots().forEach((s,k)=>{if(s.inter||s.qq||s.de){const n=s.inter||s.qq||s.n;falta+=Math.max(0,n-(escolha(k)||[]).filter(Boolean).length)}});
+  if(o.id==='outra'&&!S.outra.nome.trim())return 'Dê um nome à ocupação.';
+  return falta?`Faltam ${falta} perícia(s) da ocupação para escolher.`:'';
+ }
+ if(i===5){if(!ocup())return 'Escolha a ocupação antes.';
+  const [a,b]=ncFaixa();
+  if(rapido()){
+   const usados=[...ocupIds(),...(ncPorValor()?[NC_ID]:[])].map(id=>+S.rap[id]).filter(Boolean);
+   for(const v of new Set(RAP_VALORES)){if(usados.filter(x=>x===v).length>RAP_VALORES.filter(x=>x===v).length)return `O valor ${v}% foi usado vezes demais.`}
+   const precisa=Math.min(8,ocupIds().length)+(ncPorValor()?1:0);
+   if(usados.length<precisa)return `Distribua os valores ${RAP_VALORES.join(', ')}.`;
+   if(S.rap20.length!==4)return 'Escolha quatro perícias fora da ocupação para +20.';
+   if(gastoPessoal()!==ptsPessoal())return `Distribua a sobra do Nível de Crédito: ${ptsPessoal()-gastoPessoal()} ponto(s).`;
+  }else{
+   if(gastoOcup()>ptsOcup())return `Passou ${gastoOcup()-ptsOcup()} ponto(s) da ocupação.`;
+   if(gastoPessoal()>ptsPessoal())return `Passou ${gastoPessoal()-ptsPessoal()} ponto(s) de interesses pessoais.`;
+   if(gastoOcup()<ptsOcup())return `Ainda há ${ptsOcup()-gastoOcup()} ponto(s) da ocupação.`;
+   if(gastoPessoal()<ptsPessoal())return `Ainda há ${ptsPessoal()-gastoPessoal()} ponto(s) de interesses pessoais.`;
+  }
+  if(nc()<a||nc()>b)return `O Nível de Crédito de ${ocup().n} vai de ${a} a ${b} (está em ${nc()}).`;
+  const alto=S.per.find(p=>p.id!==NC_ID&&totalP(p.id)>teto());if(alto)return `${rot(alto)} passou de ${teto()}%.`;
+  const sem=S.per.find(p=>ESPEC.includes(p.n)&&!p.e&&totalP(p.id)>baseP(p));if(sem)return `Escreva a especialização de ${sem.n} (qual arte, ciência, língua...).`;
+  return '';
+ }
+ if(i===6){const n=ANT.filter(([k])=>S.ant[k].trim()||(k==='desc'&&S.adj.length)).length;return n<3?'Preencha pelo menos três antecedentes.':''}
+ return '';
+}
+const pendTodas=()=>STEPS.slice(0,-1).map((s,i)=>pend(i)?`${s}: ${pend(i)}`:'').filter(Boolean);
+
+// ---------- dicas ----------
+const tip=(k,t)=>t?` data-tip="${esc(t)}" data-tt="${esc(k)}" tabindex="0"`:'';
+let flash='';
+function aviso(t){flash=t;const m=document.getElementById('msg');if(m)m.textContent=t}
+
+// ---------- telas ----------
+function cabeca(t,sub,rand){return `<div class="head"><div><h2>${t}</h2>${sub?`<p class="lead">${sub}</p>`:''}</div>${rand!==undefined?`<button class="btn s" data-rand="${rand}"><span class="dice"></span>Sortear</button>`:''}</div>`}
+function tela(){
+ const i=S.passo;let h='';
+ if(i===0){
+  h+=cabeca('Quem é o investigador','Gente comum que esbarrou no que não devia. Comece pelo nome e pela época: o resto vem nas próximas etapas.');
+  h+=`<div class="allrand"><button class="btn p" data-randall="1"><span class="dice"></span>Sortear o investigador inteiro</button><span class="ref">Pronto para jogar já; ajuste depois o que quiser.</span></div>`;
+  h+=`<div class="grid2"><div><label for="f-nome">Nome do investigador</label><input id="f-nome" type="text" data-f="nome" value="${esc(S.nome)}" placeholder="Ex.: Harvey Walters"></div>
+  <div><label for="f-jog">Jogador</label><input id="f-jog" type="text" data-f="jogador" value="${esc(S.jogador)}"></div>
+  <div><label for="f-cro">Crônica</label><input id="f-cro" type="text" data-f="cronica" value="${esc(S.cronica)}"></div>
+  <div><label for="f-sexo">Sexo/gênero</label><input id="f-sexo" type="text" data-f="sexo" value="${esc(S.sexo)}"></div>
+  <div><label for="f-res">Residência</label><input id="f-res" type="text" data-f="residencia" value="${esc(S.residencia)}" placeholder="Ex.: Arkham, Massachusetts"></div>
+  <div><label for="f-nasc">Local de nascimento</label><input id="f-nasc" type="text" data-f="nascimento" value="${esc(S.nascimento)}"></div></div>`;
+  h+=`<label>Era</label><div class="seg"><button class="${S.era==='1920'?'on':''}" data-era="1920">Anos 1920</button><button class="${S.era==='moderna'?'on':''}" data-era="moderna">Era Moderna</button></div>
+  <p class="ref">Anos 1920: a época de Lovecraft. Moderna: os dias de hoje (ganha Eletrônica e Usar Computadores). Muda o dinheiro e as armas.</p>`;
+  h+=`<label for="f-conc">Conceito (uma frase)</label><input id="f-conc" type="text" data-f="conceito" value="${esc(S.conceito)}" placeholder="Ex.: repórter policial que não larga uma história">`;
+ }
+ if(i===1){
+  h+=cabeca('Características','Oito números de 15 a 90 que dizem do que o investigador é feito. Cada uma também vale pela metade (teste Difícil) e por um quinto (Extremo).',1);
+  h+=`<label>Como gerar</label><div class="seg">${[['rolar','Rolar os dados'],['escolher','Rolar e escolher onde pôr'],['pontos','460 pontos'],['rapido','Tiro rápido']].map(([k,t])=>`<button class="${S.metodo===k?'on':''}" data-metodo="${k}">${t}</button>`).join('')}</div>`;
+  h+=`<p class="ref">${{rolar:'O padrão (p. 30): 3D6×5 para FOR, CON, DES, APA e POD; (2D6+6)×5 para TAM, INT e EDU. O Guardião pode deixar rolar de novo quem tirou três ou mais abaixo de 50 (p. 47).',escolher:'Opção 3 (p. 48): rola cinco vezes 3D6×5 e três vezes (2D6+6)×5 e você põe cada valor onde quiser. Recomenda-se ao menos 40 em INT e TAM.',pontos:'Opção 4 (p. 48): divida 460 pontos entre as oito (de 15 a 90 cada). Recomenda-se ao menos 40 em INT e TAM.',rapido:'Opção 5 (p. 48): ponha 40, 50, 50, 50, 60, 60, 70 e 80 onde quiser. As perícias também ficam mais rápidas (etapa Perícias).'}[S.metodo]}</p>`;
+  if(S.metodo==='rolar')h+=`<button class="btn s" data-rolartodas="1"><span class="dice"></span>Rolar as oito</button>`;
+  if(S.metodo==='escolher')h+=`<button class="btn s" data-novopool="1"><span class="dice"></span>${S.pool.length?'Rolar de novo':'Rolar os oito valores'}</button> ${S.pool.length?`<span class="ref">Valores: ${S.pool.join(', ')}</span>`:''}`;
+  if(S.metodo==='pontos'){const t=sum(CARACS.map(c=>S.pts[c]));h+=`<div class="budget"><span>Pontos usados</span><span class="big ${t!==460?'bad':''}">${t}</span><span>de 460</span></div>`}
+  h+='<div class="carac">';
+  for(const c of CARACS){const v=baseC(c);
+   h+=`<div class="cbox"><div class="ch"><b${tip(CNOME[c],CDICA[c])}>${c}</b><span class="v">${v||'—'}</span></div><div class="mq">${CNOME[c]}${v?` · metade ${Math.floor(v/2)} · quinto ${Math.floor(v/5)}`:''}</div>`;
+   if(S.metodo==='rolar')h+=`<div class="dd">${S.rol[c]?`${DOIS_D6.includes(c)?'2D6+6':'3D6'}: ${S.rol[c].join(' + ')}${DOIS_D6.includes(c)?' + 6':''} → ×5`:''}</div><button class="btn s" data-rolarc="${c}"><span class="dice"></span>${S.rol[c]?'Rolar de novo':'Rolar'}</button>`;
+   if(S.metodo==='escolher'||S.metodo==='rapido'){const pool=S.metodo==='rapido'?POOL_RAPIDO:S.pool;
+    const usados=CARACS.filter(x=>x!==c).map(x=>S.atrib[x]).filter(x=>x!==undefined&&x!=='');
+    h+=`<select data-atrib="${c}" aria-label="Valor de ${c}"><option value="">escolha…</option>${pool.map((p,k)=>usados.includes(k)&&String(S.atrib[c])!==String(k)?'':`<option value="${k}" ${String(S.atrib[c])===String(k)?'selected':''}>${p}</option>`).join('')}</select>`}
+   if(S.metodo==='pontos')h+=`<div class="pm" style="margin-top:6px"><button data-pts="${c}|-5" aria-label="menos 5">−</button><button data-pts="${c}|5" aria-label="mais 5">+</button><span class="ref">15 a 90</span></div>`;
+   h+='</div>';
+  }
+  h+='</div>';
+  h+=`<h3>Sorte</h3><p class="lead">3D6×5, rolada à parte em qualquer método. Ajuda quando só o acaso decide e, nesta mesa, pode ser gasta para passar num teste.</p><div class="trio"><div><b>${valRol('POD',S.sorte)||'—'}</b><span>${S.sorte.length?'3D6: '+S.sorte.join(' + ')+' → ×5':'Sorte'}</span></div></div><button class="btn s" data-sorte="1"><span class="dice"></span>${S.sorte.length?'Rolar de novo':'Rolar a Sorte'}</button>`;
+ }
+ if(i===2){const f=fx();
+  h+=cabeca('Idade','De 15 a 90 anos. A idade muda as características (p. 32): os mais velhos sabem mais e têm menos fôlego.',2);
+  h+=`<label for="f-idade">Idade</label><input id="f-idade" type="number" min="15" max="90" data-idade="1" value="${S.idade}" style="width:110px">`;
+  h+=`<div class="detail"><b>${f.t}</b><ul style="margin:6px 0 0">${[f.edu?`${f.edu} verificação(ões) de melhoria de EDU`:'',f.menosEdu?`EDU −${f.menosEdu}`:'',f.red?`tire ${f.red} pontos entre ${f.de.join(', ')}`:'',f.apa?`APA −${f.apa}`:'',f.sorte2?'role a Sorte duas vezes e fique com a maior':'',f.mov?`Movimento −${f.mov}`:''].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  if(f.red){h+=`<h3>Tirar ${f.red} pontos</h3><div class="budget"><span>Tirados</span><span class="big ${sum(f.de.map(c=>S.red[c]||0))!==f.red?'bad':''}">${sum(f.de.map(c=>S.red[c]||0))}</span><span>de ${f.red}</span></div>`;
+   for(const c of f.de)h+=`<div class="row"><span class="nm">${c} <span class="ref">${baseC(c)} → ${val(c)}</span></span><span class="pm"><button data-red="${c}|1" aria-label="tirar 1">−1</button><button data-red="${c}|5" aria-label="tirar 5">−5</button><button data-red="${c}|-1" aria-label="devolver 1">+1</button></span></div>`}
+  if(f.edu){h+=`<h3>Melhoria de EDU</h3><p class="lead">Rola 1D100: se passar da EDU atual, ela sobe 1D10 (máximo 99).</p>`;
+   let e=Math.max(0,baseC('EDU')-f.menosEdu);
+   S.eduR.slice(0,f.edu).forEach((x,k)=>{const sobe=x.r>e;h+=`<div class="row"><span>${k+1}ª: 1D100 = ${x.r} contra ${e}</span><span class="${sobe?'ok':'ref'}">${sobe?`subiu +${x.d}`:'não subiu'}</span></div>`;if(sobe)e=Math.min(99,e+x.d)});
+   if(S.eduR.length<f.edu)h+=`<button class="btn s" data-edu="1"><span class="dice"></span>Fazer ${f.edu-S.eduR.length===1?'a verificação':'as '+(f.edu-S.eduR.length)+' verificações'}</button>`;
+   h+=`<p>EDU final: <b>${val('EDU')}</b></p>`}
+  if(f.sorte2)h+=`<h3>Sorte, de novo</h3><p>1ª: ${valRol('POD',S.sorte)||'—'} · 2ª: ${valRol('POD',S.sorte2)||'—'} → fica <b>${sorte()}</b></p><button class="btn s" data-sorte2="1"><span class="dice"></span>Rolar a 2ª</button>`;
+ }
+ if(i===3){const [dx,co]=dxCorpo();
+  h+=cabeca('Atributos','Saem das características, sem escolha. Confira e siga.');
+  h+=`<div class="trio"><div><b>${pv()}</b><span>Pontos de Vida<br>(CON+TAM)/10</span></div><div><b>${val('POD')}</b><span>Sanidade<br>= POD (máx. 99)</span></div><div><b>${sorte()}</b><span>Sorte</span></div><div><b>${pm()}</b><span>Pontos de Magia<br>POD/5</span></div><div><b>${mov()}</b><span>Movimento${fx().mov?`<br>(−${fx().mov} pela idade)`:''}</span></div><div><b>${dx}</b><span>Dano Extra</span></div><div><b>${co}</b><span>Corpo</span></div></div>`;
+  h+=`<p class="ref">Lesão Grave: perder ${Math.ceil(pv()/2)} ou mais PV num golpe. Perder ${Math.floor(val('POD')/5)} de Sanidade num dia: insanidade indefinida. Dano Extra e Corpo pela soma FOR+TAM = ${val('FOR')+val('TAM')} (p. 33).</p>`;
+ }
+ if(i===4){const o=ocup();
+  h+=cabeca('Ocupação','O que o investigador faz da vida: define as perícias em que ele é bom, os pontos para elas e quanto dinheiro tem (Nível de Crédito).',4);
+  h+='<div class="cards">';
+  for(const x of OCUP){const dim=x.tag==='Moderna'&&S.era!=='moderna';const f=x.f;
+   h+=`<button class="card ${S.ocup===x.id?'on':''} ${dim?'dim':''}" data-ocup="${x.id}" ${dim?'disabled':''}><b>${esc(x.n)}</b><span>${x.tag?x.tag+' · ':''}NC ${x.nc[0]}-${x.nc[1]}</span><span class="big">${x.id==='outra'?'até 8 perícias':`EDU×${f[0]}${f[1]?' + '+f[1].join('/')+'×2':''}`}</span></button>`}
+  h+='</div>';
+  if(o){h+=`<div class="detail"><h3 style="margin-top:0">${esc(o.n)}</h3>`;
+   if(o.nota)h+=`<p class="ref">${esc(o.nota)}</p>`;
+   if(o.id==='outra'){h+=`<label for="f-on">Nome da ocupação</label><input id="f-on" type="text" data-outra="nome" value="${esc(S.outra.nome)}">
+    <label>Pontos ocupacionais</label><div class="seg">${FORMULAS.map((f,k)=>`<button class="${+S.outra.f===k?'on':''}" data-outraf="${k}">EDU×${f[0]}${f[1]?' + '+f[1].join('/')+'×2':''}</button>`).join('')}</div>
+    <div class="grid2"><div><label>Nível de Crédito mínimo</label><input type="number" min="0" max="99" data-outranc="0" value="${S.outra.nc[0]}"></div><div><label>máximo</label><input type="number" min="0" max="99" data-outranc="1" value="${S.outra.nc[1]}"></div></div>
+    <p class="ref">Limite de oito perícias, combinado com o Guardião (p. 40).</p>`}
+   const f=formula();
+   if(f&&f[1]&&f[1].length>1)h+=`<label>Pontos: EDU×2 + qual?</label><div class="seg">${f[1].map(c=>`<button class="${altEscolhida()===c?'on':''}" data-alt="${c}">${c}×2 (${val(c)*2})</button>`).join('')}</div>`;
+   h+=`<p><b>${ptsOcup()}</b> pontos ocupacionais · Nível de Crédito ${ncFaixa()[0]} a ${ncFaixa()[1]}</p><h3>Perícias da ocupação</h3>`;
+   slots().forEach((s,k)=>{
+    if(typeof s==='string'){h+=`<div class="row"><span>${esc(s.replace(' (*)',' (à sua escolha)'))}</span><span class="tag o">fixa</span></div>`;return}
+    if(s.um){const v=escolha(k)??s.um[0];h+=`<div class="row"><span>Uma entre</span><span class="chips">${s.um.map(x=>`<button class="chip ${v===x?'on':''}" data-um="${k}|${esc(x)}">${esc(x)}</button>`).join('')}</span></div>`;return}
+    const lista=s.inter?INTER:s.de?s.de:null,n=s.inter||s.qq||s.n,sel=escolha(k)||[];
+    if(lista){h+=`<div class="row"><span>${n} entre</span><span class="chips">${lista.map(x=>`<button class="chip ${sel.includes(x)?'on':''}" data-multi="${k}|${esc(x)}">${esc(x.replace(' (*)',''))}</button>`).join('')}</span></div>`;return}
+    const ja=new Set([...ocupIds(),NC_ID,'Mythos de Cthulhu']);
+    for(let q=0;q<n;q++){const cur=sel[q]||'';
+     h+=`<div class="row"><span>Outra perícia ${n>1?q+1:''}</span><select data-qq="${k}|${q}"><option value="">escolha…</option>${S.per.filter(p=>!ja.has(p.id)||p.id===cur).map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(rot(p))}</option>`).join('')}${EXTRAS.filter(([n,e])=>!S.per.some(p=>p.n===n&&p.e===e)).map(([n,e])=>`<option value="+${esc(e?n+' ('+e+')':n)}">${esc(e?n+' ('+e+')':n)} (nova)</option>`).join('')}</select></div>`}
+   });
+   h+='</div>';
+  }
+ }
+ if(i===5){
+  h+=cabeca('Perícias',rapido()?'Tiro rápido (p. 48): ponha 70, 60, 60, 50, 50, 50, 40, 40 e 40 nas perícias da ocupação e no Nível de Crédito; depois escolha quatro outras perícias para ganhar +20.':'Gaste os pontos da ocupação só nas perícias dela (em dourado) e no Nível de Crédito; os pontos de interesses pessoais (INT×2) vão em qualquer perícia. Mythos de Cthulhu não se compra.',5);
+  if(!ocup())h+=`<p class="warn">Escolha a ocupação antes.</p>`;
+  const oc=new Set(ocupIds());
+  if(!rapido())h+=`<div class="budget"><span>Ocupação</span><span class="big ${gastoOcup()>ptsOcup()?'bad':''}" id="b-oc">${ptsOcup()-gastoOcup()}</span><span>de ${ptsOcup()}</span><span>Pessoais</span><span class="big ${gastoPessoal()>ptsPessoal()?'bad':''}" id="b-pp">${ptsPessoal()-gastoPessoal()}</span><span>de ${ptsPessoal()}</span><span>NC <b id="b-nc">${nc()}</b> (${ncFaixa()[0]}-${ncFaixa()[1]}) · ${NIVEL_NC(nc())}</span></div>`;
+  else h+=`<div class="budget"><span>Valores</span><span>${RAP_VALORES.join(', ')}</span><span>+20 em ${S.rap20.length} de 4</span><span>NC <b id="b-nc">${nc()}</b> (${ncFaixa()[0]}-${ncFaixa()[1]})</span>${ncPorValor()?'':`<span>Sobra do NC</span><span class="big" id="b-pp">${ptsPessoal()-gastoPessoal()}</span>`}</div>${ncPorValor()?'':`<p class="ref">O Nível de Crédito desta ocupação não chega a 40: ponha nele um valor da faixa e distribua a sobra (o valor que ficou sem perícia, menos o NC) entre outras perícias (p. 48).</p>`}`;
+  h+=`<label style="font-weight:400"><input type="checkbox" data-lim="1" ${S.lim75?'checked':''}> Limite de 75% na criação (regra opcional, p. 48)</label>`;
+  h+=`<div class="scroll"><table class="per"><thead><tr><th>Perícia</th><th>base</th>${rapido()?'<th>valor</th><th>+20</th>':'<th>ocupação</th><th>pessoal</th>'}<th>total</th></tr></thead><tbody>`;
+  for(const p of S.per){const id=p.id,eOc=oc.has(id)||id===NC_ID,my=p.n==='Mythos de Cthulhu';
+   const nome=`<span${tip(rot(p),PDICA[p.n])}>${esc(p.n)}</span>${ESPEC.includes(p.n)||p.extra?`<input class="esp" type="text" data-esp="${esc(id)}" value="${esc(p.e)}" placeholder="qual?" aria-label="Especialização de ${esc(p.n)}">`:p.e?` (${esc(p.e)})`:''}${eOc&&id!==NC_ID?'<span class="tag o">ocupação</span>':''}${p.extra?` <button class="btn s" data-tirar="${esc(id)}" aria-label="Tirar">×</button>`:''}`;
+   h+=`<tr class="${eOc?'oc':''}"><td>${nome}</td><td class="b">${my?'—':baseP(p)}</td>`;
+   if(rapido()){
+    const usos=v=>[...oc,...(ncPorValor()?[NC_ID]:[])].filter(x=>x!==id&&+S.rap[x]===v).length;
+    const sel=eOc&&!(id===NC_ID&&!ncPorValor())?`<select data-rap="${esc(id)}"><option value="">base</option>${[...new Set(RAP_VALORES)].map(v=>usos(v)<RAP_VALORES.filter(x=>x===v).length||+S.rap[id]===v?`<option value="${v}" ${+S.rap[id]===v?'selected':''}>${v}</option>`:'').join('')}</select>`:id===NC_ID?`<input type="number" min="${ncFaixa()[0]}" max="${ncFaixa()[1]}" data-rapnc="1" value="${S.rap[NC_ID]||''}" aria-label="Nível de Crédito">`:'';
+    const sobra=!ncPorValor()&&!eOc&&!my?` <input type="number" min="0" max="99" data-pp="${esc(id)}" value="${S.pp[id]||''}" aria-label="Sobra do NC em ${esc(rot(p))}" title="sobra do NC">`:'';
+    h+=`<td>${sel}</td><td>${!eOc&&!my?`<input type="checkbox" data-r20="${esc(id)}" ${S.rap20.includes(id)?'checked':''} aria-label="+20 em ${esc(rot(p))}">`:''}${sobra}</td>`;
+   }else{
+    h+=`<td>${eOc?`<input type="number" min="0" max="99" step="1" data-po="${esc(id)}" value="${S.po[id]||''}" aria-label="Pontos da ocupação em ${esc(rot(p))}">`:''}</td><td>${my?'':`<input type="number" min="0" max="99" step="1" data-pp="${esc(id)}" value="${S.pp[id]||''}" aria-label="Pontos pessoais em ${esc(rot(p))}">`}</td>`;
+   }
+   h+=`<td class="t" data-tot="${esc(id)}">${totalP(id)}</td></tr>`;
+  }
+  h+=`</tbody></table></div>`;
+  h+=`<label for="f-add">Acrescentar perícia</label><select id="f-add" data-add="1"><option value="">escolha…</option>${EXTRAS.map(([n,e])=>`<option value="${esc(e?n+' ('+e+')':n)}">${esc(e?n+' ('+e+')':n)}</option>`).join('')}</select>`;
+ }
+ if(i===6){
+  h+=cabeca('Antecedentes','Quem ele é além dos números. Seja específico e emotivo: “minha irmã Clara, que eu deixei para trás” diz mais que “irmã” (p. 42). Pelo menos três, e uma conexão-chave.',6);
+  h+=`<label>Descrição pessoal</label><div class="chips">${ADJ.map(a=>`<button class="chip ${S.adj.includes(a)?'on':''}" data-adj="${esc(a)}">${esc(a)}</button>`).join('')}</div><textarea data-ant="desc" placeholder="Como ele parece e se porta">${esc(S.ant.desc)}</textarea>`;
+  for(const [k,t] of ANT.slice(1)){
+   const tab={ideo:'ideo',locais:'locais',pertences:'pertences',tracos:'tracos'}[k];
+   h+=`<div class="head" style="margin-top:14px"><label style="margin:0">${t}</label><button class="btn s" data-sant="${k}"><span class="dice"></span>Sortear 1D10</button></div><textarea data-ant="${k}">${esc(S.ant[k])}</textarea>`;
+  }
+  h+=`<label>Ferimentos e cicatrizes (se a história pedir)</label><textarea data-ant="ferimentos" style="min-height:44px">${esc(S.ant.ferimentos)}</textarea>`;
+  h+=`<h3>Conexão-chave</h3><p class="lead">O que dá sentido à vida dele. Ajuda a recuperar Sanidade, e o Guardião só pode tirá-la se você tiver a chance de rolar para salvá-la (p. 45).</p><div class="chips">${ANT.map(([k,t])=>`<button class="chip ${S.chave===k?'on':''}" data-chave="${k}">${t}</button>`).join('')}</div>`;
+ }
+ if(i===7){const [din,pat,gas]=financas(nc(),S.era);
+  h+=cabeca('Equipamento','O que combina com o padrão de vida ele simplesmente tem. Anote só o que importa (p. 46-47).');
+  h+=`<div class="trio"><div><b>${NIVEL_NC(nc())}</b><span>NC ${nc()}</span></div><div><b>${gas}</b><span>Nível de gastos (por dia)</span></div><div><b>${din}</b><span>Dinheiro</span></div><div><b>${pat}</b><span>Patrimônio</span></div></div>`;
+  h+=`<h3>Armas</h3><p class="ref">Tabela XVII, p. 401-403. Quem não tem uma arma ainda pode usar uma; e Lutar e Armas de Fogo normalmente saem dos pontos pessoais.</p><div class="cards">`;
+  for(const a of ARMAS.filter(a=>a[7].includes(S.era)))h+=`<button class="card ${S.armas.includes(a[0])?'on':''}" data-arma="${esc(a[0])}"><b style="font-size:18px">${esc(a[0])}</b><span>${esc(a[1])}</span><span class="big">${esc(a[2])}${a[3]!=='toque'?' · '+esc(a[3]):''}</span></button>`;
+  h+=`</div><label for="f-eq">Outros itens dignos de nota (um por linha)</label><textarea id="f-eq" data-f="equip" placeholder="Lanterna&#10;Caderno de notas&#10;Máquina fotográfica">${esc(S.equip)}</textarea>`;
+ }
+ if(i===8){const p=pendTodas();
+  h+=cabeca('Revisão','A ficha pronta, no formato da mesa.');
+  h+=p.length?`<p class="warn">Ainda falta:</p><ul class="warn">${p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:(NA_MESA?`<p class="lead">Pronto. Toque em <b>Enviar para a mesa</b> e a ficha vai direto para o Guardião.</p>`:`<p class="lead">Pronto. Copie a ficha e salve em <b>personagens/${esc(arquivo('.md'))}</b> na pasta da mesa, ou cole no Claude Code e peça: “salva essa ficha”. Para jogar no papel, baixe o PDF.</p>`);
+  h+=`<div class="nav" style="margin-top:16px">${NA_MESA?'<button class="btn p" data-enviarmesa="1">Enviar para a mesa</button>':''}<button class="btn ${NA_MESA?'':'p'}" data-pdf="1">Baixar PDF para imprimir</button><button class="btn" data-copiar="1">Copiar ficha</button><button class="btn" data-baixar="1">Baixar .md</button><button class="btn" data-reset="1">Começar outro</button></div><pre id="md">${esc(markdown())}</pre>`;
+ }
+ h+=`<div class="msg" id="msg">${esc(flash)}</div>`;
+ h+=`<div class="nav"><button class="btn" data-ir="-1" ${i===0?'disabled style="visibility:hidden"':''}>Voltar</button>${i<STEPS.length-1?'<button class="btn p" data-ir="1">Continuar</button>':''}</div>`;
+ return h;
+}
+
+// ---------- folha ao vivo ----------
+function folha(){
+ const o=ocup(),[dx,co]=dxCorpo();
+ let h=`<h3>${esc(S.nome||'Investigador sem nome')}</h3><div class="sub">${esc([o?(o.id==='outra'?S.outra.nome||'Outra ocupação':o.n):'',S.idade+' anos',S.era==='moderna'?'Era Moderna':'Anos 1920'].filter(Boolean).join(' · '))}</div>`;
+ h+=`<div class="sec">Características</div><div class="g4">${CARACS.map(c=>`<span><b>${c}</b>${val(c)||'—'}</span>`).join('')}</div>`;
+ h+=`<div class="sec">Atributos</div><div class="g4"><span><b>PV</b>${pv()}</span><span><b>SAN</b>${val('POD')}</span><span><b>Sorte</b>${sorte()||'—'}</span><span><b>PM</b>${pm()}</span><span><b>MOV</b>${mov()}</span><span><b>DX</b>${dx}</span><span><b>Corpo</b>${co}</span></div>`;
+ const altas=S.per.filter(p=>p.id!==NC_ID&&totalP(p.id)>baseP(p)).sort((a,b)=>totalP(b.id)-totalP(a.id));
+ h+=`<div class="sec">Perícias</div>${altas.length?altas.slice(0,14).map(p=>`<div class="r"><span>${esc(rot(p))}</span><b>${totalP(p.id)}</b></div>`).join('')+(altas.length>14?`<div class="none">e mais ${altas.length-14}</div>`:''):'<div class="none">ainda na base</div>'}`;
+ h+=`<div class="sec">Crédito</div><div class="r"><span>Nível de Crédito</span><b>${nc()}</b></div><div class="r"><span>${NIVEL_NC(nc())}</span><span>${financas(nc(),S.era)[1]}</span></div>`;
+ const ch=S.ant[S.chave]||(S.chave==='desc'?S.adj.join(', '):'');
+ if(ch)h+=`<div class="sec">Conexão-chave</div><div>${esc(ch)}</div>`;
+ return h;
+}
+
+// ---------- markdown (formato de personagens/ficha-modelo.md) ----------
+function arquivo(ext){return (S.nome||'investigador').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+ext}
+function descricao(){return [S.adj.join(', '),S.ant.desc.trim()].filter(Boolean).join('. ')}
+function markdown(){
+ const o=ocup(),[dx,co]=dxCorpo(),ln=s=>String(s??'').replace(/[\r\n]+/g,' ').trim();
+ const on=o?(o.id==='outra'?S.outra.nome||'Outra ocupação':o.n):'';
+ const L=[];
+ L.push(`# Ficha — ${ln(S.nome)||'Investigador'}`,'');
+ L.push(`- Jogador: ${ln(S.jogador)}   - Crônica: ${ln(S.cronica)}`);
+ L.push(`- Ocupação: ${on}   - Era: ${S.era==='moderna'?'Moderna':'Anos 1920'}`);
+ L.push(`- Idade: ${S.idade}   - Sexo: ${ln(S.sexo)}`);
+ L.push(`- Residência: ${ln(S.residencia)}   - Nascimento: ${ln(S.nascimento)}`,'');
+ L.push('## Características (metade e um quinto: arredonde para baixo)','| Característica | Valor | Metade | Quinto |','|---|---|---|---|');
+ for(const c of CARACS){const v=val(c);L.push(`| ${c} | ${v} | ${Math.floor(v/2)} | ${Math.floor(v/5)} |`)}
+ L.push('','## Atributos');
+ L.push(`- Pontos de Vida máx.: ${pv()}   atual: ${pv()}`);
+ L.push('- Lesão grave: não   - Morrendo: não   - Inconsciente: não');
+ L.push(`- Sanidade inicial: ${val('POD')}   máx.: 99   atual: ${val('POD')}`);
+ L.push('- Insanidade: nenhuma');
+ L.push(`- Sorte: ${sorte()}`);
+ L.push(`- Pontos de Magia máx.: ${pm()}   atual: ${pm()}`);
+ L.push(`- Movimento: ${mov()}   - Dano Extra: ${dx}   - Corpo: ${co}`,'');
+ L.push('## Perícias (valor-base entre parênteses; "x" na coluna ✓ = marcada para a fase de desenvolvimento)','| Perícia | % | ✓ |','|---|---|---|');
+ for(const p of S.per){if(ESPEC.includes(p.n)&&!p.e&&p.extra&&totalP(p.id)<=baseP(p))continue;
+  const sem=p.n==='Mythos de Cthulhu'||p.id===NC_ID;
+  L.push(`| ${ln(rot(p)).replace(/\|/g,'/')} (${sem?'00':baseTxt(p)}) | ${totalP(p.id)} | ${sem?'—':''} |`)}
+ L.push('','## Combate','| Arma | Perícia | Dano | Alcance | Ataques | Munição | Defeito |','|---|---|---|---|---|---|---|');
+ L.push('| Desarmado | Lutar (Briga) | 1D3+DX | toque | 1 | — | — |');
+ for(const n of S.armas){const a=ARMAS.find(x=>x[0]===n);if(a)L.push(`| ${a.slice(0,7).join(' | ')} |`)}
+ const chave=S.chave==='desc'?descricao():ln(S.ant[S.chave]);
+ L.push('','## Antecedentes');
+ L.push(`- Descrição pessoal: ${ln(descricao())}`);
+ L.push(`- Ideologia/Crenças: ${ln(S.ant.ideo)}`);
+ L.push(`- Pessoas significativas: ${ln(S.ant.pessoas)}`);
+ L.push(`- Locais importantes: ${ln(S.ant.locais)}`);
+ L.push(`- Pertences queridos: ${ln(S.ant.pertences)}`);
+ L.push(`- Características: ${ln(S.ant.tracos)}`);
+ L.push(`- Conexão-chave: ${chave?`${chave} (${ANT.find(([k])=>k===S.chave)[1]})`:''}`);
+ L.push(`- Ferimentos e cicatrizes: ${ln(S.ant.ferimentos)}`);
+ L.push('- Fobias e manias:','- Tomos arcanos, feitiços e artefatos:','- Encontros com entidades estranhas:');
+ L.push('','## Equipamento');
+ for(const n of S.armas)L.push(`- ${n}`);
+ for(const l of S.equip.split(/\n/).map(x=>x.trim()).filter(Boolean))L.push(`- ${l.replace(/^[-*]\s*/,'')}`);
+ const [din,pat,gas]=financas(nc(),S.era);
+ L.push('','## Finanças',`- Nível de gastos: ${gas}   - Dinheiro: ${din}   - Patrimônio: ${pat}`);
+ L.push('','## Notas');
+ if(S.conceito.trim())L.push(`- Conceito: ${ln(S.conceito)}`);
+ L.push(`- Criado no assistente (${{rolar:'características roladas',escolher:'valores rolados e escolhidos',pontos:'460 pontos',rapido:'tiro rápido'}[S.metodo]}${S.lim75?'; perícias até 75%':''}).`);
+ return L.join('\n')+'\n';
+}
+
+// ---------- sorteio ----------
+function distribuir(ids,pts,alvo,teto,minimo=0){
+ let resta=pts,guard=0;
+ for(const id of ids){const q=Math.min(minimo,resta,teto-totalP(id));if(q>0){alvo[id]=(+alvo[id]||0)+q;resta-=q}}
+ while(resta>0&&guard++<500){const id=pick(ids);const p=per(id);if(!p)break;const cap=teto-totalP(id);if(cap<=0){if(ids.every(x=>teto-totalP(x)<=0))break;continue}
+  const q=Math.min(resta,cap,pick([5,10,10,15,20]));alvo[id]=(+alvo[id]||0)+q;resta-=q}
+}
+function aleat(i){
+ if(i===1){
+  const ordem=()=>[0,1,2,3,4,5,6,7].sort(()=>rnd()-.5);
+  if(S.metodo==='rolar')for(const c of CARACS)S.rol[c]=rolarC(c);
+  else if(S.metodo==='escolher'){S.pool=poolEscolher();const o=ordem();CARACS.forEach((c,k)=>S.atrib[c]=o[k])}
+  else if(S.metodo==='rapido'){const o=ordem();CARACS.forEach((c,k)=>S.atrib[c]=o[k])}
+  else{for(const c of CARACS)S.pts[c]=c==='INT'||c==='TAM'?40:15;let resta=460-sum(CARACS.map(c=>S.pts[c]));
+   while(resta>0){const c=pick(CARACS);if(S.pts[c]<90){S.pts[c]+=5;resta-=5}}}
+  S.sorte=dados(3,6);S.eduR=[];S.red={FOR:0,CON:0,DES:0,TAM:0}}
+ if(i===2){S.idade=pick([19,22,25,27,30,33,35,38,41,45,52,58]);S.red={FOR:0,CON:0,DES:0,TAM:0};const f=fx();
+  for(let k=0;k<f.red;k++){const c=pick(f.de);S.red[c]=(S.red[c]||0)+1}
+  S.eduR=Array.from({length:f.edu},()=>({r:d(100),d:d(10)}));S.sorte2=f.sorte2?dados(3,6):[]}
+ if(i===4){const ok=OCUP.filter(o=>o.id!=='outra'&&(o.tag!=='Moderna'||S.era==='moderna'));S.ocup=pick(ok).id;S.esc={};S.alt='';
+  slots().forEach((s,k)=>{
+   if(s.um)S.esc[k]=pick(s.um);
+   else if(s.inter||s.de){const l=[...(s.inter?INTER:s.de)].sort(()=>rnd()-.5);S.esc[k]=l.slice(0,s.inter||s.n)}
+  });
+  garantirOcup();
+  slots().forEach((s,k)=>{if(s.qq){const ja=new Set([...ocupIds(),NC_ID,'Mythos de Cthulhu']);const l=S.per.filter(p=>!ja.has(p.id)&&!(ESPEC.includes(p.n)&&!p.e)).map(p=>p.id).sort(()=>rnd()-.5);S.esc[k]=l.slice(0,s.qq)}});
+  limpaOcup()}
+ if(i===5&&ocup()){
+  S.po={};S.pp={};S.rap={};S.rap20=[];
+  const [a,b]=ncFaixa(),oc=ocupIds();
+  const QUAL={'Arte/Ofício':['Fotografia','Pintura','Literatura','Música'],'Ciência':['Química','Biologia','Astronomia'],'Outra Língua':['Latim','Francês','Alemão','Grego'],'Pilotar':['Aeronave','Barco'],'Sobrevivência':['Floresta','Deserto','Mar','Montanha'],'Conhecimento':['Lendas locais']};
+  for(const id of oc){const p=per(id);if(p&&QUAL[p.n]&&!p.e)p.e=pick(QUAL[p.n])}
+  if(rapido()){
+   const vals=[...RAP_VALORES].sort((x,y)=>y-x);const alvo=[...oc.slice(0,8)].sort(()=>rnd()-.5);
+   if(ncPorValor()){const v=[40,50,60].filter(x=>x>=a&&x<=b);const nv=v.length?pick(v):40;vals.splice(vals.indexOf(nv),1);S.rap[NC_ID]=nv}
+   alvo.forEach((id,k)=>{if(vals[k]!==undefined)S.rap[id]=vals[k]});
+   if(!ncPorValor()){S.rap[NC_ID]=a+Math.floor(rnd()*(b-a+1))}
+   const fora=S.per.filter(p=>!oc.includes(p.id)&&p.id!==NC_ID&&p.n!=='Mythos de Cthulhu'&&!(ESPEC.includes(p.n)&&!p.e)).map(p=>p.id).sort(()=>rnd()-.5);
+   S.rap20=fora.slice(0,4);
+   if(sobraRapido()>0)distribuir(fora.slice(4,8).length?fora.slice(4,8):fora.slice(0,4),sobraRapido(),S.pp,teto());
+  }else{
+   S.po[NC_ID]=Math.min(ptsOcup(),a+Math.floor(rnd()*(Math.min(b,a+25)-a+1)));
+   distribuir(oc,ptsOcup()-S.po[NC_ID],S.po,teto(),10);
+   const resto=ptsOcup()-gastoOcup();if(resto>0&&totalP(NC_ID)+resto<=b)S.po[NC_ID]+=resto;
+   const fav=['Encontrar','Escutar','Usar Bibliotecas','Esquivar','Psicologia','Lutar (Briga)','Armas de Fogo (Pistolas)','Primeiros Socorros','Furtividade','Persuasão','Ocultismo','História'];
+   const fora=fav.map(n=>achar(n,false)).filter(Boolean).sort(()=>rnd()-.5).slice(0,5);
+   distribuir(fora,ptsPessoal(),S.pp,teto());
+  }
+ }
+ if(i===6){S.adj=[pick(ADJ),pick(ADJ)].filter((x,k,a)=>a.indexOf(x)===k);for(const k of ['ideo','pessoas','locais','pertences','tracos'])sortearAnt(k);S.chave=pick(['pessoas','locais','pertences','ideo'])}
+}
+function sortearAnt(k){
+ if(k==='pessoas')S.ant.pessoas=`${pick(TAB.quem)}: ${pick(TAB.porque)}. (Dê um nome.)`;
+ else S.ant[k]=pick(TAB[k])+'.';
+}
+function aleatTudo(){
+ const keep={jogador:S.jogador,cronica:S.cronica,nome:S.nome,era:S.era};S=Object.assign(novo(),keep);
+ for(const i of [1,2,4,5,6])aleat(i);
+ if(!S.nome)S.nome=pick(['Harvey Walters','Clara Moraes','Edgar Whitlock','Ruth Callahan','Antônio Peixoto','Lydia Marsh','Otto Brenner','Helena Duarte']);
+ const arma=ARMAS.filter(a=>a[7].includes(S.era)&&/Briga|Pistolas/.test(a[1]));if(rnd()<.6)S.armas=[pick(arma)[0]];
+ S.equip=['Lanterna','Caderno de notas'].join('\n');
+ S.passo=STEPS.length-1;
+}
+
+// ---------- PDF ----------
+async function gerarPDF(){
+ if(!window.jspdf){aviso('O gerador de PDF não carregou (precisa de internet). Tente de novo em instantes.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
+ const W=595,M=34,CW=W-2*M,verde=[42,61,51],tinta=[42,36,24],cinza=[110,100,80],linhaC=[185,173,146];
+ const san=s=>String(s??'').replace(/[−–—]/g,'-').replace(/[“”]/g,'"').replace(/[’]/g,"'").replace(/…/g,'...').replace(/✓/g,'');
+ const cor=x=>doc.setTextColor(...x);
+ const lbl=(t,x,y,sz=9.5,b=false)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);cor(tinta);doc.text(san(t),x,y)};
+ const sec=(t,y)=>{doc.setFont('times','bold');doc.setFontSize(13);cor(verde);const tw=doc.getTextWidth(t);doc.text(t,W/2,y,{align:'center'});doc.setDrawColor(...verde);doc.setLineWidth(.8);doc.line(M,y-4,W/2-tw/2-8,y-4);doc.line(W/2+tw/2+8,y-4,W-M,y-4)};
+ const o=ocup(),[dx,co]=dxCorpo(),on=o?(o.id==='outra'?S.outra.nome:o.n):'';
+ doc.setFillColor(...verde);doc.rect(0,0,W,6,'F');
+ doc.setFont('times','bold');doc.setFontSize(24);cor(verde);doc.text('Chamado de Cthulhu',W/2,40,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);cor(cinza);doc.text(san(`Investigador - ${S.era==='moderna'?'Era Moderna':'Anos 1920'} - 7ª edição`),W/2,52,{align:'center'});
+ let y=72;const col=CW/3;
+ [[['Nome',S.nome],['Jogador',S.jogador],['Ocupação',on]],[['Idade',S.idade],['Sexo',S.sexo],['Crônica',S.cronica]],[['Residência',S.residencia],['Nascimento',S.nascimento],['Conceito',S.conceito]]].forEach(r=>{r.forEach(([k,v],j)=>{const x=M+j*col;lbl(k+':',x,y,9,true);const kw=doc.getTextWidth(san(k)+': ');doc.setFont('helvetica','normal');cor(tinta);doc.text(doc.splitTextToSize(san(v),col-kw-10)[0]||'',x+kw,y);doc.setDrawColor(...linhaC);doc.setLineWidth(.5);doc.line(x+kw,y+3,x+col-10,y+3)});y+=16});
+ y+=8;sec('Características',y);y+=16;
+ CARACS.forEach((c,k)=>{const x=M+(k%4)*(CW/4),yy=y+Math.floor(k/4)*30,v=val(c);doc.setFont('times','bold');doc.setFontSize(13);cor(verde);doc.text(c,x,yy);doc.setFont('times','bold');doc.setFontSize(18);cor(tinta);doc.text(String(v),x+38,yy+2);lbl(`${Math.floor(v/2)} / ${Math.floor(v/5)}`,x+70,yy,9)});
+ y+=62;sec('Atributos',y);y+=16;
+ [['Pontos de Vida',pv()],['Sanidade',val('POD')],['Sorte',sorte()],['Pontos de Magia',pm()],['Movimento',mov()],['Dano Extra',dx],['Corpo',co]].forEach(([k,v],j)=>{const x=M+j*(CW/7);lbl(k,x,y,8,true);doc.setFont('times','bold');doc.setFontSize(16);cor(tinta);doc.text(String(v),x,y+17)});
+ y+=34;sec('Perícias',y);y+=14;
+ const lista=S.per.filter(p=>!(ESPEC.includes(p.n)&&!p.e&&p.extra));const porCol=Math.ceil(lista.length/3);
+ lista.forEach((p,k)=>{const x=M+Math.floor(k/porCol)*col,yy=y+(k%porCol)*11.2,t=totalP(p.id);const sobe=t>baseP(p);
+  doc.setFont('helvetica',sobe?'bold':'normal');let fs=8.2;doc.setFontSize(fs);while(fs>6.2&&doc.getTextWidth(san(rot(p)))>col-62){fs-=.4;doc.setFontSize(fs)}cor(tinta);doc.text(doc.splitTextToSize(san(rot(p)),col-62)[0],x,yy);doc.setFontSize(8.2);doc.text(`${t}  ${Math.floor(t/2)}/${Math.floor(t/5)}`,x+col-14,yy,{align:'right'})});
+ y+=porCol*11.2+10;sec('Combate',y);y+=14;
+ const armas=[['Desarmado','Lutar (Briga)','1D3+DX','toque','1','-','-'],...S.armas.map(n=>ARMAS.find(a=>a[0]===n)).filter(Boolean)];
+ const cx=[0,130,250,320,380,430,480];['Arma','Perícia','Dano','Alcance','Ataques','Munição','Defeito'].forEach((t,j)=>lbl(t,M+cx[j],y,8,true));y+=11;
+ armas.forEach(a=>{a.slice(0,7).forEach((t,j)=>lbl(doc.splitTextToSize(san(t),j===1?115:j===0?125:60)[0],M+cx[j],y,8));y+=11});
+ y+=8;sec('Antecedentes',y);y+=14;
+ const ant=[['Descrição',descricao()],['Ideologia',S.ant.ideo],['Pessoas',S.ant.pessoas],['Locais',S.ant.locais],['Pertences',S.ant.pertences],['Características',S.ant.tracos],['Conexão-chave',S.chave==='desc'?descricao():S.ant[S.chave]]];
+ ant.forEach(([k,v])=>{if(y>790)return;lbl(k+':',M,y,8.5,true);doc.setFont('helvetica','normal');const ls=doc.splitTextToSize(san(v||''),CW-90).slice(0,2);cor(tinta);doc.text(ls,M+90,y);y+=Math.max(1,ls.length)*10+2});
+ if(y<800){const [din,pat,gas]=financas(nc(),S.era);lbl(san(`Nível de Crédito ${nc()} (${NIVEL_NC(nc())}) - gastos ${gas} - dinheiro ${din} - patrimônio ${pat}`),M,Math.min(y+8,812),8.5,true)}
+ doc.setFillColor(...verde);doc.rect(0,836,W,6,'F');
+ const nome=arquivo('.pdf');
+ if(window.claude?.use){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:nome,data:doc.output('blob')});aviso('PDF salvo: '+nome)}catch(e){aviso('Download do PDF cancelado ou bloqueado.')}return}}
+ try{doc.save(nome);aviso('PDF gerado: '+nome)}catch(e){aviso('Não foi possível baixar o PDF aqui.')}
+}
+// ---------- aberto pela mesa (interface.py): envia a ficha direto, sem copiar e colar ----------
+let NA_MESA=false;
+if(/^https?:$/.test(location.protocol)){
+ fetch('/api/modo').then(r=>r.ok?r.json():null).then(j=>{if(j&&'grupo' in j){NA_MESA=true;if(typeof render==='function')render()}}).catch(()=>{});
+}
+async function enviarParaMesa(){
+ const h={'Content-Type':'application/json','X-Mesa':'1'};
+ const tok=localStorage.getItem('grupoToken');if(tok)h['X-Token']=tok;const chv=localStorage.getItem('grupoChave');if(chv)h['X-Chave']=chv;
+ try{
+  const r=await fetch('/api/enviar-ficha',{method:'POST',headers:h,body:JSON.stringify({markdown:markdown()})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){aviso('Entre na mesa primeiro (na outra janela) e tente de novo.');return}
+  if(!r.ok||j.erro){aviso(j.erro||'A mesa recusou a ficha.');return}
+  if(window.opener&&!window.opener.closed){
+   window.opener.postMessage({tipo:'ficha-enviada',resposta:j},location.origin);
+   aviso('Ficha enviada! Ela já está na mesa. Esta janela vai fechar.');
+   setTimeout(()=>{window.close()},1800);
+  }else{aviso('Ficha enviada! Voltando para a mesa…');setTimeout(()=>{location.href='/'},1800)}
+ }catch(e){aviso('Não consegui falar com a mesa: use Copiar ficha.')}
+}
+async function baixar(){
+ const nome=arquivo('.md'),txt=markdown();
+ if(window.claude?.use){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:nome,data:new Blob([txt],{type:'text/markdown'})});aviso('Ficha salva: '+nome)}catch(e){aviso('Download cancelado ou bloqueado: use Copiar ficha.')}return}}
+ try{const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([txt],{type:'text/markdown'}));x.download=nome;document.body.appendChild(x);x.click();x.remove();aviso('Se o download não começar, use Copiar ficha.')}catch(err){aviso('Download bloqueado aqui: use Copiar ficha.')}
+}
+
+// ---------- dicas ----------
+const tipEl=document.createElement('div');tipEl.id='tip';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl);
+function mostrarDica(el){
+ tipEl.innerHTML=`<b>${esc(el.dataset.tt||'')}</b>${esc(el.dataset.tip)}`;tipEl.classList.add('on');
+ const q=el.getBoundingClientRect(),tw=tipEl.offsetWidth,th=tipEl.offsetHeight;
+ const x=Math.min(window.innerWidth-tw-8,Math.max(8,q.left));let y=q.bottom+8;if(y+th>window.innerHeight-8)y=q.top-th-8;
+ tipEl.style.left=x+'px';tipEl.style.top=y+'px';
+}
+const esconderDica=()=>tipEl.classList.remove('on');
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)mostrarDica(el);else esconderDica()});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)mostrarDica(el);else esconderDica()});
+document.addEventListener('scroll',esconderDica,true);
+
+function render(){
+ modernaSync();salvar();esconderDica();
+ trilho();
+ document.getElementById('stepsM').innerHTML=STEPS.map((s,j)=>`<button class="${j===S.passo?'on':''}" data-go="${j}">${j+1}. ${s}</button>`).join('');
+ document.getElementById('page').innerHTML=tela();
+ document.getElementById('sheet').innerHTML=folha();
+ document.querySelector('.steps-m .on')?.scrollIntoView?.({block:'nearest',inline:'center'});
+}
+function trilho(){document.getElementById('rail').innerHTML=STEPS.map((s,j)=>`<button class="${j===S.passo?'on':''} ${!pend(j)&&j<STEPS.length-1?'ok':''}" data-go="${j}"><span class="n">${j+1}</span>${s}</button>`).join('')}
+function atualizarPericias(){ // sem redesenhar a tabela (o campo em edição não perde o foco)
+ const set=(id,t,bad)=>{const e=document.getElementById(id);if(e){e.textContent=t;if(bad!==undefined)e.classList.toggle('bad',bad)}};
+ set('b-oc',ptsOcup()-gastoOcup(),gastoOcup()>ptsOcup());set('b-pp',ptsPessoal()-gastoPessoal(),gastoPessoal()>ptsPessoal());set('b-nc',nc());
+ document.querySelectorAll('[data-tot]').forEach(e=>{e.textContent=totalP(e.dataset.tot)});
+ document.getElementById('sheet').innerHTML=folha();trilho();salvar();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;const dd=b.dataset;
+ if(dd.go!==undefined){S.passo=+dd.go;flash='';render();window.scrollTo(0,0)}
+ else if(dd.ir){const n=S.passo+(+dd.ir);flash=(+dd.ir>0&&pend(S.passo))?'Atenção: '+pend(S.passo)+' Você pode voltar depois.':'';S.passo=Math.max(0,Math.min(STEPS.length-1,n));render();window.scrollTo(0,0)}
+ else if(dd.era){S.era=dd.era;if(ocup()?.tag==='Moderna'&&S.era!=='moderna'){S.ocup='';S.esc={};limpaOcup()}S.armas=S.armas.filter(n=>ARMAS.find(a=>a[0]===n)?.[7].includes(S.era));render()}
+ else if(dd.metodo){if(S.metodo!==dd.metodo){S.metodo=dd.metodo;S.atrib={};S.eduR=[];if(dd.metodo==='escolher'&&!S.pool.length)S.pool=poolEscolher();S.rap={};S.rap20=[]}render()}
+ else if(dd.rolartodas){for(const c of CARACS)S.rol[c]=rolarC(c);S.eduR=[];render()}
+ else if(dd.rolarc){S.rol[dd.rolarc]=rolarC(dd.rolarc);S.eduR=[];render()}
+ else if(dd.novopool){S.pool=poolEscolher();S.atrib={};S.eduR=[];render()}
+ else if(dd.pts){const [c,dl]=dd.pts.split('|');S.pts[c]=Math.max(15,Math.min(90,S.pts[c]+(+dl)));S.eduR=[];render()}
+ else if(dd.sorte){S.sorte=dados(3,6);render()}
+ else if(dd.sorte2){S.sorte2=dados(3,6);render()}
+ else if(dd.red){const [c,dl]=dd.red.split('|');const f=fx(),tot=sum(f.de.map(x=>S.red[x]||0));let n=+dl;if(n>0)n=Math.min(n,f.red-tot,baseC(c)-(S.red[c]||0)-1);S.red[c]=Math.max(0,(S.red[c]||0)+n);render()}
+ else if(dd.edu){const f=fx();while(S.eduR.length<f.edu)S.eduR.push({r:d(100),d:d(10)});render()}
+ else if(dd.ocup){if(S.ocup!==dd.ocup){S.ocup=dd.ocup;S.esc={};S.alt='';garantirOcup();limpaOcup()}render()}
+ else if(dd.alt){S.alt=dd.alt;render()}
+ else if(dd.outraf!==undefined){S.outra.f=+dd.outraf;S.alt='';render()}
+ else if(dd.um){const [k,v]=dd.um.split('|');S.esc[k]=v;garantirOcup();limpaOcup();render()}
+ else if(dd.multi){const [k,v]=dd.multi.split('|');const s=slots()[k],n=s.inter||s.n;let a=(S.esc[k]||[]).filter(Boolean);
+  if(a.includes(v))a=a.filter(x=>x!==v);else{if(a.length>=n)a.shift();a.push(v)}S.esc[k]=a;garantirOcup();limpaOcup();render()}
+ else if(dd.adj){S.adj=S.adj.includes(dd.adj)?S.adj.filter(x=>x!==dd.adj):[...S.adj,dd.adj];render()}
+ else if(dd.sant){sortearAnt(dd.sant);render()}
+ else if(dd.chave){S.chave=dd.chave;render()}
+ else if(dd.arma){S.armas=S.armas.includes(dd.arma)?S.armas.filter(x=>x!==dd.arma):[...S.armas,dd.arma];render()}
+ else if(dd.tirar){const id=dd.tirar;S.per=S.per.filter(p=>p.id!==id);delete S.po[id];delete S.pp[id];delete S.rap[id];S.rap20=S.rap20.filter(x=>x!==id);for(const k in S.esc)if(Array.isArray(S.esc[k]))S.esc[k]=S.esc[k].filter(x=>x!==id);render()}
+ else if(dd.rand!==undefined){aleat(+dd.rand);flash='Sorteado.';render()}
+ else if(dd.randall){aleatTudo();flash='Investigador inteiro sorteado. Use as etapas para ajustar o que quiser.';render();window.scrollTo(0,0)}
+ else if(dd.copiar){navigator.clipboard.writeText(markdown()).then(()=>aviso('Ficha copiada.'),()=>aviso('Não deu para copiar: selecione o texto abaixo.'))}
+ else if(dd.enviarmesa){if(pendTodas().length&&!confirmarPend())return;enviarParaMesa()}
+ else if(dd.baixar){baixar()}
+ else if(dd.pdf){gerarPDF()}
+ else if(dd.reset){S=novo();flash='';render();window.scrollTo(0,0)}
+});
+function confirmarPend(){aviso('A ficha ainda tem pendências (lista acima). Toque de novo em Enviar para mandar assim mesmo.');if(confirmarPend.ok){confirmarPend.ok=false;return true}confirmarPend.ok=true;return false}
+document.addEventListener('input',e=>{const el=e.target,ds=el.dataset;
+ if(ds.f){S[ds.f]=el.value;salvar();document.getElementById('sheet').innerHTML=folha()}
+ else if(ds.ant){S.ant[ds.ant]=el.value;salvar();document.getElementById('sheet').innerHTML=folha()}
+ else if(ds.outra){S.outra.nome=el.value;salvar();document.getElementById('sheet').innerHTML=folha()}
+ else if(ds.po!==undefined||ds.pp!==undefined){const alvo=ds.po!==undefined?S.po:S.pp,id=ds.po??ds.pp;const v=Math.max(0,Math.floor(+el.value||0));if(v)alvo[id]=v;else delete alvo[id];atualizarPericias()}
+ else if(ds.esp!==undefined){const p=per(ds.esp);if(p){p.e=el.value.replace(/[()|]/g,'').trim();salvar();document.getElementById('sheet').innerHTML=folha()}}
+});
+document.addEventListener('change',e=>{const el=e.target,ds=el.dataset;
+ if(ds.idade){const v=Math.max(15,Math.min(90,Math.floor(+el.value||30)));if(faixa(v).t!==fx().t){S.red={FOR:0,CON:0,DES:0,TAM:0};S.eduR=[];S.sorte2=[]}S.idade=v;render()}
+ else if(ds.atrib){S.atrib[ds.atrib]=el.value===''?'':+el.value;S.eduR=[];render()}
+ else if(ds.qq){const [k,q]=ds.qq.split('|');let v=el.value;if(v.startsWith('+'))v=achar(v.slice(1));const a=[...(S.esc[k]||[])];a[+q]=v;S.esc[k]=a;limpaOcup();render()}
+ else if(ds.rap){if(el.value)S.rap[ds.rap]=+el.value;else delete S.rap[ds.rap];render()}
+ else if(ds.r20){const id=ds.r20;if(el.checked){if(S.rap20.length>=4){el.checked=false;return aviso('São só quatro perícias com +20.')}S.rap20.push(id)}else S.rap20=S.rap20.filter(x=>x!==id);render()}
+ else if(ds.lim){S.lim75=el.checked;render()}
+ else if(ds.add){if(el.value){achar(el.value);flash=el.value+' acrescentada.'}render()}
+ else if(ds.outranc!==undefined){S.outra.nc[+ds.outranc]=Math.max(0,Math.min(99,Math.floor(+el.value||0)));render()}
+ else if(ds.rapnc){const v=Math.floor(+el.value||0);if(v)S.rap[NC_ID]=v;else delete S.rap[NC_ID];render()}
+});
+window.__fichaTeste={estado:()=>S,definir:x=>{S=x},markdown,aleatTudo,aleat,pend,pendTodas,render,totalP,ptsOcup,ptsPessoal,gastoOcup,gastoPessoal,val,OCUP,achar,garantirOcup,limpaOcup,ocupIds,novo};
+render();
+}
+</script>
+</body>
+</html>
