@@ -176,3 +176,64 @@ def testes_dados(rolar, check, secao):
         check(True, "dificuldade desconhecida é recusada")
     contagem = sum(1 for _ in range(4000) if rolar.percentil(0)[2] <= 10)
     check(250 < contagem < 560, f"d100 honesto: ~10% de 01-10 em 4000 rolagens ({contagem})")
+
+
+# "- Situação: ..." que o Guardião escreve na ficha: as primeiras encerram o investigador, as outras não
+SITUACOES_FIM = ["morto (sessão 3, afogado em Innsmouth)", "insanidade permanente (sessão 5, viu o que dorme)",
+                 "internado para sempre no Sanatório de Arkham", "aposentado (sessão 8, abandonou a investigação)"]
+SITUACOES_VIVO = ["insanidade temporária (sessão 4)", "internado por duas semanas", "ferido, no hospital"]
+
+
+def testes_ficha(sistema, check):
+    """A mesa lê da ficha os valores certos (é o que aparece no painel e no combate)."""
+    f = sistema.ler_ficha(ficha("Teste Bia", "Bia", ferida=True), "teste-bia.md")
+    cab = dict(f["cabecalho"])
+    check(f["nome"] == "Teste Bia" and cab.get("Jogador") == "Bia" and cab.get("Ocupação") == "Jornalista",
+          "nome, jogador e ocupação vêm do cabeçalho", cab)
+    c = {x["nome"]: x["valor"] for x in f["caracteristicas"]}
+    check(c == {"FOR": 45, "CON": 60, "TAM": 55, "DES": 70, "APA": 60, "INT": 75, "POD": 55, "EDU": 80},
+          "as 8 características com os valores", c)
+    check(f["pv"] == {"max": 11, "atual": 4} and f["lesao"] and not f["morrendo"], "PV atual/máximo e Lesão grave",
+          (f["pv"], f["lesao"]))
+    check(f["san"]["inicial"] == 55 and f["san"]["atual"] == 38 and f["san"]["max"] == 99, "Sanidade", f["san"])
+    check(f["sorte"]["atual"] == 50 and f["pm"] == {"max": 11, "atual": 11}, "Sorte e Pontos de Magia",
+          (f["sorte"], f["pm"]))
+    per = {x["nome"]: x for x in f["pericias"]}
+    check(per.get("Encontrar", {}).get("valor") == 60 and per["Encontrar"]["base"] == 25 and per["Encontrar"]["marcada"],
+          "perícia com valor, valor-base e marca para a fase de desenvolvimento", per.get("Encontrar"))
+    check(per.get("Mythos de Cthulhu", {}).get("sem_marca") and per.get("Nível de Crédito", {}).get("sem_marca"),
+          "Mythos e Nível de Crédito nunca são marcados (p. 103)")
+    check(any(a.get("Arma") == "Revólver .38" and a.get("Dano") == "1D10" for a in f["armas"]), "as armas da ficha",
+          f["armas"])
+    check(sistema.estado_ferimento(f) == FERIDA_NO_COMBATE, "a Lesão grave e os PV vão para o painel de combate",
+          sistema.estado_ferimento(f))
+    check(sistema.estado_ferimento(sistema.ler_ficha(ficha("Teste"), "t.md")) == "ileso", "com PV cheio: ileso")
+
+
+def conferir_ficha_criada(f):
+    """Uma ficha sorteada no criar-ficha.html: devolve a lista do que está fora das regras de criação (p. 30-46)."""
+    p = []
+    c = {x["nome"]: x["valor"] for x in f["caracteristicas"]}
+    if len(c) != 8 or any(not 1 <= v <= 99 for v in c.values()):
+        p.append(f"características {c}")
+        return p
+    if f["pv"] != {"max": (c["CON"] + c["TAM"]) // 10, "atual": (c["CON"] + c["TAM"]) // 10}:
+        p.append(f"PV {f['pv']} (CON+TAM)/10")
+    if f["san"]["atual"] != c["POD"] or f["san"]["inicial"] != c["POD"]:
+        p.append(f"Sanidade {f['san']} ≠ POD {c['POD']}")
+    if f["pm"]["max"] != c["POD"] // 5:
+        p.append(f"PM {f['pm']} ≠ POD/5")
+    if not 1 <= (f["sorte"]["atual"] or 0) <= 99:
+        p.append(f"Sorte {f['sorte']}")
+    if f["lesao"] or f["morrendo"] or f["inconsciente"]:
+        p.append("nasce ferido")
+    per = {x["nome"]: x["valor"] for x in f["pericias"]}
+    if not per or any(not 0 <= v <= 99 for v in per.values()):
+        p.append("perícias fora de 0-99")
+    if per.get("Mythos de Cthulhu", 0) != 0:
+        p.append("Mythos de Cthulhu acima de 0")
+    if per.get("Esquivar") is not None and per["Esquivar"] < c["DES"] // 2:
+        p.append(f"Esquivar {per['Esquivar']} abaixo de DES/2")
+    if not dict(f["cabecalho"]).get("Ocupação"):
+        p.append("sem ocupação")
+    return p
