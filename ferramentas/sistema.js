@@ -244,6 +244,12 @@ function classeDado(r, v) {
   if (r.tipo === "MELHORIA") return `${forma} suc`;
   return `${forma} neutro`;
 }
+/* só a forma do dado, sem a cor do resultado: a interface já desenha cada dado certo (d6, d100...) antes de rolar */
+function formaDado(r, v) {
+  if (!v || typeof v !== "object") return "";
+  if (v.k === "pct" || v.k === "uni") return v.k;
+  return `lados${[3, 4, 6, 8, 10, 12, 20].includes(v.lados) ? v.lados : "x"}`;
+}
 function rotuloFace(r, v) {
   if (!v || typeof v !== "object") return String(v);
   if (v.k === "pct") return String(v.n).padStart(2, "0");
