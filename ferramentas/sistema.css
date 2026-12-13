@@ -85,3 +85,11 @@
 
 /* a IM Fell tem algarismos antigos (o 0 vira uma bolinha): nos dados, os números usam a Garamond alinhada */
 .d10 { font-family: "EB Garamond", Georgia, serif; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+
+/* acabamento: barras com brilho de vidro e quadros de características com relevo */
+.barra { box-shadow: 0 1px 2px #0009 inset; }
+.barra span { position: relative; box-shadow: 0 0 8px -2px currentColor; }
+.barra span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff50, #ffffff00 55%, #00000030); }
+.caracq { background: linear-gradient(170deg, #ffffff07, #ffffff00 60%), var(--painel2); border-color: color-mix(in srgb, var(--ouro) 14%, var(--linha));
+  box-shadow: 0 1px 0 #ffffff0a inset, 0 8px 18px -14px #000; }
+.caracq b { color: color-mix(in srgb, var(--texto) 88%, var(--ouro)); }
