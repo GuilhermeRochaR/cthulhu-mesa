@@ -6,6 +6,7 @@
 #endif
 
 [Setup]
+SetupIconFile=..\ferramentas\icone.ico
 AppId={{5AC9D666-3185-4145-8FD6-C50C9746524C}
 AppName=Chamado de Cthulhu - Mesa
 AppVersion={#AppVersao}
@@ -42,11 +43,11 @@ Source: "{code:LivroPdf}"; DestDir: "{app}\regras"; DestName: "livro.pdf"; Flags
 Source: "{code:LivroTxt}"; DestDir: "{app}\regras"; DestName: "livro.txt"; Flags: external skipifsourcedoesntexist ignoreversion; Check: TemArquivo(1)
 
 [Icons]
-Name: "{userprograms}\Chamado de Cthulhu"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{sys}\imageres.dll"; IconIndex: 76
+Name: "{userprograms}\Chamado de Cthulhu"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{app}\ferramentas\icone.ico"
 Name: "{userprograms}\Cthulhu - Entrar no Claude"; Filename: "{app}\Entrar no Claude.bat"; WorkingDir: "{app}"
 Name: "{userprograms}\Cthulhu - Pasta da mesa"; Filename: "{app}"
 Name: "{userprograms}\Desinstalar Cthulhu - Mesa"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\Chamado de Cthulhu"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{sys}\imageres.dll"; IconIndex: 76; Tasks: desktopicon
+Name: "{userdesktop}\Chamado de Cthulhu"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{app}\ferramentas\icone.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\instalador\instalar.ps1"" -Modelos ""{code:ModelosEscolhidos}"""; WorkingDir: "{app}"; StatusMsg: "Configurando a mesa (Python, Git, Claude Code, pacotes)... acompanhe na janela azul."; Flags: waituntilterminated
