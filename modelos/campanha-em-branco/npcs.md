@@ -8,5 +8,4 @@ Formato de cada entrada (curto):
 - Sabe (e o que esconde):
 - Relação com os investigadores:
 - Perícias que importam (para a dificuldade dos testes: Psicologia, Persuasão, Encontrar, Lutar...):
-- Voz (vozes.json):
 - Última aparição: sessão N

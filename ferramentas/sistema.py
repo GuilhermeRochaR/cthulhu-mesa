@@ -49,6 +49,7 @@ PALAVRAS_SENHA = ["tomo", "farol", "névoa", "cripta", "maré", "relíquia", "ab
 ESTILO_IMAGEM = ("1920s cosmic horror illustration, Lovecraftian, pen and ink with muted sepia wash, "
                  "antique book engraving style, heavy shadows, unsettling atmosphere, grainy, no text, no letters")
 GENERO_DESENHO = "ilustração de livro de horror cósmico dos anos 1920 (gravura antiga)"
+TOM_IMAGEM = "sepia"   # ilustrações na tela: "pb" (preto e branco), "sepia" (gravura antiga) ou "cor" (como vieram)
 
 # microfone (Whisper): termos do jogo para ele acertar a grafia
 VOCABULARIO = ("Chamado de Cthulhu, Guardião, investigador, Sanidade, Sorte, Mythos de Cthulhu, Nível de Crédito, "
