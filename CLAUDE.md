@@ -154,8 +154,11 @@ compra, acha, gasta, perde, entrega a um PNJ ou tem furtado. Use o nome do inves
 py -3.12 ferramentas/itens.py dar "Harvey" "Revólver .38" --desc "1D10, 15 m, 6 balas"   (--qtd N)
 py -3.12 ferramentas/itens.py tirar "Harvey" "Lanterna"                               (--qtd N | --tudo)
 py -3.12 ferramentas/itens.py mover "Harvey" "Velho Birch" "Carteira"                 (furto, troca, presente)
+py -3.12 ferramentas/itens.py largar "Harvey" "Tocha" --onde "corredor da cripta"            (fica no chão, até alguém pegar)
+py -3.12 ferramentas/itens.py pegar "Harvey" "Tocha"                                          (pega o que estava no chão)
 py -3.12 ferramentas/itens.py --listar [--de "Harvey"]
 ```
+Ao dar um item, acrescente `--explica "..."`: em 1 a 3 frases, o que ele é, como se usa nas regras (ação, dano, bônus, cura) e o que significa na história. É o que o jogador lê no ⓘ do item; sem ela, a mesa escreve uma sozinha. Cada item também ganha uma arte (a interface cuida disso) que vai junto quando ele muda de dono: por isso, para furto, troca ou presente use `mover` (não `tirar` + `dar`), e para o que foi largado use `largar`/`pegar` (o `--listar --de chão` mostra o que ficou no chão).
 Só registre o que importa (armas, munição, lanternas, tomos, artefatos, chaves, provas, cartas), não cada moeda.
 Armas também vão na ficha (seção Combate); tomos e artefatos em "Tomos arcanos, feitiços e artefatos".
 Furto: o ladrão declara (de preferência numa ação privada), você pede o teste (ex.: Prestidigitação contra o Encontrar
@@ -253,10 +256,14 @@ Quando a mensagem começa com `[MODO GRUPO · Rodada N]`, há vários jogadores 
 ## Trilha sonora
 
 Música de fundo em loop: `ferramentas/trilha.py` (faixas do jogador em `ferramentas/trilha/<clima>/`; veja o LEIA-ME lá).
-Climas: calmo, misterio, investigacao, tensao, medo, horror, combate, triste, natureza, cidade, ritual.
+Climas: calmo, misterio, investigacao, tensao, medo, horror, combate, triste, natureza, cidade, ritual, biblioteca, loucura,
+mar, revelacao.
 A cada resposta narrativa em que o clima da cena **mudar**, rode em segundo plano
 `py -3.12 ferramentas/trilha.py <clima>` (repetir o mesmo clima não reinicia a música; pasta vazia usa reserva ou silêncio).
-Use **investigacao** em bibliotecas, arquivos e interrogatórios; **horror** quando o Mythos aparece; **ritual** em cultos e feitiços.
+Use **investigacao** em arquivos, cenas de crime e interrogatórios; **biblioteca** ao ler tomos, jornais e diários com calma;
+**horror** quando o Mythos aparece; **revelacao** no momento em que a verdade ou a criatura se mostra de vez;
+**loucura** quando um investigador perde Sanidade, surta ou alucina (troque de volta quando passar);
+**mar** no porto, a bordo e em cidades costeiras; **ritual** em cultos e feitiços.
 Ao abrir, continuar ou começar uma campanha, a mesa já põe para tocar o último clima dela (ou mistério, numa
 campanha nova): no início da sessão, só rode `trilha.py` se a cena de abertura pedir outro clima.
 "trilha desligada"/"sem música" do jogador: `trilha.py --desligar` e pare de chamar; anote em `estado-atual.md`.
@@ -271,6 +278,7 @@ interprete pelo sentido; só pergunte se a dúvida mudar o que o investigador fa
 
 ## Fim de cena e fim de sessão
 
+- **Lugar ou hora mudaram** (viagem, outra sala, outra cidade, horas que passaram), mesmo no meio da cena: na mesma resposta, rode em segundo plano `py -3.12 ferramentas/cena.py --tempo "sábado, 6 de setembro de 1924, ~15h" --local "Estação de Arkham" --luz "tarde de chuva fina"` (só os campos que mudaram). É o que aparece no topo da interface; não espere o fim da cena.
 - **Fim de cena:** atualize `estado-atual.md` e, se mudou algo, `npcs.md`, `locais.md`, `pontas-soltas.md`.
 - **Fim de sessão** (quando o jogador disser "vamos parar"/"fim da sessão"):
   1. Escreva `campanha/sessoes/sessao-NN.md`: o que aconteceu, pistas achadas, decisões, consequências pendentes.

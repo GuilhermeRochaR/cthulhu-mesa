@@ -48,6 +48,17 @@ function valorPericia(f, nome) {
   return p ? p.valor : null;
 }
 
+/* arma: como se usa (o teste, o dano, alcance e defeito) */
+function dicaArma(a, pericia, v) {
+  const linhas = [];
+  if (pericia) linhas.push(`Ataque: d100 em ${pericia}${v != null ? ` (${v}%)` : ""}: igual ou menor acerta. ${
+    v != null ? `Difícil: ${Math.floor(v / 2)}% ou menos; Extremo: ${Math.floor(v / 5)}% ou menos, dano máximo (lâmina ou bala empala: máximo + mais uma jogada).` : ""}`);
+  if (a["Dano"]) linhas.push(`Dano ${a["Dano"]}${/DX|\+\s*DB/i.test(a["Dano"]) ? " (DX = Dano Extra: força e tamanho, só no corpo a corpo)" : ""}.`);
+  if (a["Alcance"] && a["Alcance"] !== "toque") linhas.push(`Alcance ${a["Alcance"]}: até ele, normal; até o dobro, Difícil; até o quádruplo, Extremo.`);
+  if (a["Defeito"] && a["Defeito"] !== "—") linhas.push(`Defeito ${a["Defeito"]}: tirou esse número ou mais, a arma não dispara (trava ou falha) (p. 118).`);
+  return linhas.join("\n");
+}
+
 function fichaHtml(f, cena) {
   const cab = Object.fromEntries(f.cabecalho);
   const c = Object.fromEntries((f.caracteristicas || []).map(x => [x.nome, x.valor]));
@@ -111,7 +122,7 @@ function fichaHtml(f, cena) {
       const pericia = a["Perícia"] || "";
       const v = valorPericia(f, pericia);
       return `<div class="arma" data-k="arma:${attr(a["Arma"] || "")}" data-v="${attr(Object.values(a).join("|"))}">
-        <div><b>${esc(a["Arma"] || "")}</b>${pericia ? ` <span class="suave"${D(nomeBase(pericia))}>${esc(pericia)}${v != null ? ` ${v}%` : ""}</span>` : ""}</div>
+        <div><b${D(a["Arma"] || "", dicaArma(a, pericia, v))}>${esc(a["Arma"] || "")}</b>${pericia ? ` <span class="suave"${D(nomeBase(pericia))}>${esc(pericia)}${v != null ? ` ${v}%` : ""}</span>` : ""}</div>
         <div class="suave">${[a["Dano"] && `dano ${esc(a["Dano"])}`, a["Alcance"] && a["Alcance"] !== "toque" && esc(a["Alcance"]),
           a["Ataques"] && a["Ataques"] !== "1" && `${esc(a["Ataques"])} por rodada`, a["Munição"] && a["Munição"] !== "—" && `munição ${esc(a["Munição"])}`,
           a["Defeito"] && a["Defeito"] !== "—" && `defeito ${esc(a["Defeito"])}`].filter(Boolean).join(" · ")}</div></div>`;
@@ -123,7 +134,7 @@ function fichaHtml(f, cena) {
     ${(f.financas || []).length ? `<div class="bloco"><h3${D("Nível de Crédito")}>Finanças</h3><div class="derivados">${f.financas.map(([k, v]) =>
       `<span${D(k)}>${esc(k)} <b>${esc(v)}</b></span>`).join("")}</div></div>` : ""}
 
-    ${Object.entries(f.extras || {}).map(([k, v]) => `<div class="bloco"><details><summary>${esc(k)}</summary><div class="txt">${esc(v)}</div></details></div>`).join("")}
+    ${Object.entries(f.extras || {}).map(([k, v]) => `<div class="bloco"><details><summary${D(k)}>${esc(k)}</summary><div class="txt">${esc(v)}</div></details></div>`).join("")}
   `;
 }
 

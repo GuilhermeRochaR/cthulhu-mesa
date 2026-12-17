@@ -58,11 +58,12 @@ VOCABULARIO = ("Chamado de Cthulhu, Guardião, investigador, Sanidade, Sorte, My
                "carniçal, Abissais, Usar Bibliotecas, Encontrar, Escutar, Esquivar, Lábia, Charme.")
 
 # trilha sonora: climas (uma pasta cada em ferramentas/trilha/) e a reserva de quem estiver vazio
-CLIMAS = ("calmo", "misterio", "investigacao", "tensao", "medo", "horror", "combate", "triste", "natureza",
-          "cidade", "ritual")
+CLIMAS = ("calmo", "misterio", "investigacao", "tensao", "medo", "horror", "combate", "triste", "natureza", "cidade",
+          "ritual", "biblioteca", "loucura", "mar", "revelacao")
 RESERVA_TRILHA = {"combate": "tensao", "horror": "medo", "medo": "tensao", "tensao": "misterio",
                   "investigacao": "misterio", "ritual": "horror", "cidade": "calmo", "natureza": "calmo",
-                  "triste": "calmo"}
+                  "triste": "calmo", "biblioteca": "investigacao", "loucura": "horror", "mar": "natureza",
+                  "revelacao": "horror"}
 CLIMA_INICIAL = "misterio"
 
 # criação de personagem conversando com o Guardião

@@ -10,6 +10,10 @@
     "ritual": "horror",
     "cidade": "calmo",
     "natureza": "calmo",
-    "triste": "calmo"
+    "triste": "calmo",
+    "biblioteca": "investigacao",
+    "loucura": "horror",
+    "mar": "natureza",
+    "revelacao": "horror"
   }
 }
