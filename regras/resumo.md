@@ -51,7 +51,7 @@ Páginas do livro = páginas do PDF. Resumo para consulta rápida: na dúvida, l
 - Depois de um teste de perícia/característica do próprio investigador, gaste Sorte 1 para 1 para baixar o resultado.
 - **Não vale** em Sorte, Sanidade, dano, perda de SAN, nem num teste forçado; **ou** força **ou** gasta Sorte.
 - Não muda crítico, desastre nem defeito de arma. Gastou Sorte = a perícia **não** ganha marca.
-- **Recuperar Sorte** depois de cada sessão: `rolar.py melhoria SORTE` (1D100 > Sorte → +1D10; máximo 99).
+- **Recuperar Sorte** depois de cada sessão: `rolar.py melhoria N --jogador "Nome" --motivo "Recuperação de Sorte"`, com N = o número da Sorte atual (nunca a palavra SORTE) (1D100 > Sorte → +1D10; máximo 99).
 
 ## Criação do investigador (p. 30-49)
 

@@ -107,7 +107,7 @@ Detalhes e páginas em `regras/resumo.md`. Em especial, nunca esqueça:
 - **Tomos e magia** (p. 170-181, 222-265): ler um tomo dá Mythos de Cthulhu e custa SAN; conjurar custa PM e SAN.
   Cada ponto de Mythos baixa a SAN máxima. Primeira insanidade ligada ao Mythos: +5 Mythos; as seguintes, +1.
 - **Fase de desenvolvimento** no fim do cenário (p. 94-99): `rolar.py melhoria VALOR` para cada perícia marcada
-  (+1D10 se passar do valor ou 96+); 90+ dá 2D6 de SAN; recuperar Sorte a cada sessão (`rolar.py melhoria SORTE`);
+  (+1D10 se passar do valor ou 96+); 90+ dá 2D6 de SAN; recuperar Sorte a cada sessão (`rolar.py melhoria N --jogador "Nome" --motivo "Recuperação de Sorte"`, com N = o número da Sorte atual (nunca a palavra SORTE));
   recompensa de SAN pelo cenário vencido.
 
 ## Como consultar o livro
@@ -283,7 +283,7 @@ interprete pelo sentido; só pergunte se a dúvida mudar o que o investigador fa
 - **Fim de cena:** atualize `estado-atual.md` e, se mudou algo, `npcs.md`, `locais.md`, `pontas-soltas.md`.
 - **Fim de sessão** (quando o jogador disser "vamos parar"/"fim da sessão"):
   1. Escreva `campanha/sessoes/sessao-NN.md`: o que aconteceu, pistas achadas, decisões, consequências pendentes.
-  2. Recuperação de Sorte de cada investigador (`rolar.py melhoria SORTE`, p. 99). Anote na ficha.
+  2. Recuperação de Sorte de cada investigador (`rolar.py melhoria N --jogador "Nome" --motivo "Recuperação de Sorte"`, com N = o número da Sorte atual (nunca a palavra SORTE), p. 99). Anote na ficha.
   3. Atualize `estado-atual.md` com o gancho exato para retomar.
 - **Fim de cenário** (o mistério se resolveu, para o bem ou para o mal): recompensa de SAN (p. 167), a fase de
   desenvolvimento (p. 94-99: perícias marcadas, Nível de Crédito, autoajuda, reduzir as perdas por entidade) e anote
