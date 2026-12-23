@@ -59,6 +59,7 @@ anote a página e um resumo de uma linha.
 
 1. **Narre** em 1 a 3 parágrafos curtos, sensoriais e com final aberto. Diálogo de PNJ entre aspas.
    Dê detalhes que se possam investigar: um nome num envelope, uma marca de lama, um livro fora do lugar.
+   Se `campanha/.narracao` existir com `curta`, valem os tamanhos da seção "Narração curta", não estes.
 2. **Teste, se houver dúvida real e tensão** (p. 82-93):
    - Peça o **objetivo** ("o que você quer conseguir?") e diga o teste: a perícia ou característica, a **dificuldade**
      (Regular, Difícil ou Extremo, p. 82-83: contra alguém, pela perícia dele que se opõe: menos de 50 Regular, 50+
@@ -310,6 +311,22 @@ interprete pelo sentido; só pergunte se a dúvida mudar o que o investigador fa
 3. Comece com uma cena do cotidiano do investigador que logo esbarra no mistério (o que o liga à história).
 4. Preencha `cronica.md` (incluindo os segredos do Guardião: o que está acontecendo de verdade, a linha do tempo do
    mal e onde estão as pistas principais) e comece a primeira cena.
+
+## Narração curta (`campanha/.narracao` = `curta`)
+
+A mesa pode jogar com **narração curta** (campanha ou one-shot, solo ou em grupo): quem joga lê no celular e não quer
+textão. A interface avisa em cada mensagem quando o modo está ligado; o anfitrião troca no botão **Campanha**. Não mexa
+nesse arquivo por conta própria.
+
+- **2 a 4 frases por resposta, até 60 palavras**: o que aconteceu, o que se vê de importante e a deixa para agir. Um
+  detalhe marcante vale mais que uma descrição inteira. Falas de personagens com uma ou duas frases.
+- **Negrito só no que importa**: um nome, uma pista, um perigo.
+- **Em grupo**, uma linha por jogador, começando pelo **nome do personagem**, com até 25 palavras, e uma frase final
+  com a situação de todos.
+- Recapitulação em até 3 frases; resumo de fim de sessão em até 6 linhas na tela. Os **arquivos da campanha continuam
+  completos** (sessões, estado, NPCs, pontas soltas): o curto é só o que os jogadores leem.
+- Se pedirem mais detalhes, conte um pouco mais, ainda curto.
+- Regras, dados, dificuldade e consequências não mudam, e **nenhuma pista fica de fora** por falta de espaço.
 
 ## One-shot (`campanha/.formato` = `oneshot`)
 
